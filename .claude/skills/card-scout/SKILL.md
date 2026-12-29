@@ -1,0 +1,47 @@
+---
+name: card-scout
+description: Runs the trading card business in this repo. Use when the user asks for cards to buy, pastes or screenshots a Facebook Marketplace, eBay, OfferUp or local listing, asks what to offer a seller, wants a negotiation reply, records a buy or sale, asks about profit, cash or inventory, or checks shipping supply prices.
+---
+
+# Card Scout
+
+Run commands from the repo root as `python3 -m cardscout <command>`. First use in a fresh container:
+`pip install -r requirements.txt`, then `sync`.
+
+## Daily routine
+1. `sync` (once a day at most; the source updates about 20:00 UTC).
+2. `picks --top 25`. Report what changed since yesterday, not the whole list.
+3. `status`. Say the cash available for the next buy.
+4. Commit `data/panel.parquet` so the price history is kept.
+
+## A listing arrives (text, screenshot or link text)
+1. Read every card you can see. Write one line per card: `2x Charizard ex 199/165 LP`. The number matters most.
+2. From photos, judge condition from corners, edges, surface and centering. When unsure, go one grade lower.
+   Never call a card Near Mint from one blurry photo; ask for close-ups.
+3. Run `deal --ask <price>` with those lines on stdin.
+4. If a line shows CHECK or NOT PRICED, resolve it or leave that card out of the value. Do not guess.
+5. For any card worth over $100, compare with recent eBay sold prices before committing.
+6. Give the verdict, the walk-away price and the draft message.
+
+## Negotiating
+Open near 60% of value, aim for 70%, never exceed the ceiling the tool prints. Drafts must be honest: no invented
+competing offers, no false claims about condition or value. If a seller clearly does not know a card is valuable,
+tell the user, who decides.
+
+## Hard limits
+- The user sends every message and makes every purchase. Never send, buy, bid or commit to a pickup.
+- Never scrape or auto-message Facebook, and never scrape eBay search pages. Both ban it, and a banned account ends
+  the sourcing channel. Work from saved-search alerts, pasted text and screenshots the user supplies.
+- Never ask for passwords. API keys go in environment secrets.
+- `picks` is a ranking based on past prices, not a promise. Say so when money is about to be spent on it.
+
+## Records
+- Bought: `buy "<item>" <cost> --qty N --source marketplace`
+- Sold: `sell <lot> <gross> --fees X --ship Y --channel ebay` using the real fees from the order page.
+- Other costs (gas, sleeves, grading): `expense "<what>" <amount>`
+- Supply price seen: `supply toploader Amazon 20 200`
+
+## Better data when available
+- PriceCharting paid CSV: `import-pricecharting file.csv` adds real yearly units sold and graded prices.
+- eBay sold results saved as CSV: `sold file.csv` gives the median and range, raw and graded apart.
+- `ebay "charizard 199/165" --max 220` lists live listings once EBAY_CLIENT_ID and EBAY_CLIENT_SECRET are set.

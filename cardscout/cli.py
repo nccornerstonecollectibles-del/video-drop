@@ -1,0 +1,80 @@
+"""python -m cardscout <command>. See .claude/skills/card-scout/SKILL.md for the workflow."""
+import argparse
+import sys
+
+from . import deals, imports, sync
+from .ledger import Ledger
+
+
+def usd(d):
+    return "\n".join(f"  {k.replace('_', ' '):14} ${v:,.2f}" for k, v in d.items())
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="cardscout")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("sync", help="download today's prices (once a day)")
+    p = sub.add_parser("picks", help="rank cards that pass the volume and price screen")
+    p.add_argument("--top", type=int, default=25)
+    p = sub.add_parser("deal", help="price a listing; card lines come from the arguments or stdin")
+    p.add_argument("cards", nargs="*")
+    p.add_argument("--ask", type=float)
+    p.add_argument("--ignore-cash", action="store_true")
+    p = sub.add_parser("buy")
+    p.add_argument("item"), p.add_argument("cost", type=float)
+    p.add_argument("--qty", type=int, default=1), p.add_argument("--source", default="")
+    p = sub.add_parser("sell")
+    p.add_argument("lot", type=int), p.add_argument("gross", type=float)
+    p.add_argument("--fees", type=float, required=True), p.add_argument("--ship", type=float, required=True)
+    p.add_argument("--qty", type=int, default=1), p.add_argument("--channel", default="")
+    p = sub.add_parser("expense")
+    p.add_argument("what"), p.add_argument("amount", type=float)
+    sub.add_parser("status", help="cash, money tied up, revenue, net profit, next budget")
+    p = sub.add_parser("supply", help="log a supply price; says whether it beats your normal cost")
+    p.add_argument("item"), p.add_argument("store"), p.add_argument("pack_price", type=float), p.add_argument("units", type=int)
+    p = sub.add_parser("import-pricecharting")
+    p.add_argument("csv")
+    p = sub.add_parser("sold", help="summarise a CSV of sold listings")
+    p.add_argument("csv")
+    p = sub.add_parser("ebay", help="live eBay listings via the official API")
+    p.add_argument("query"), p.add_argument("--max", type=float, default=100)
+    a = ap.parse_args(argv)
+    try:
+        return run(a)
+    except ValueError as e:
+        raise SystemExit(f"Not done: {e}")
+
+
+def run(a):
+    if a.cmd == "sync":
+        print(sync.daily())
+    elif a.cmd == "picks":
+        from . import score
+        print(score.table(score.rank(), a.top))
+    elif a.cmd == "deal":
+        text = "\n".join(a.cards) if a.cards else sys.stdin.read()
+        cash = None if a.ignore_cash else Ledger().cash()
+        print(deals.render(deals.evaluate(text, a.ask, cash)))
+    elif a.cmd == "buy":
+        L = Ledger()
+        print(f"Lot {L.buy(a.item, a.cost, a.qty, a.source)} recorded. Cash left ${L.cash():,.2f}")
+    elif a.cmd == "sell":
+        print(f"Net profit on this sale ${Ledger().sell(a.lot, a.gross, a.fees, a.ship, a.qty, a.channel):,.2f}")
+    elif a.cmd == "expense":
+        Ledger().expense(a.what, a.amount)
+        print("Recorded.")
+    elif a.cmd == "status":
+        L = Ledger()
+        print(usd(L.status()))
+        for r in L.inventory():
+            print(f"  lot {r['id']}: {r['left_qty']}x {r['item']} (cost ${r['cost'] / r['qty'] * r['left_qty']:.2f}, {r['day']})")
+    elif a.cmd == "supply":
+        unit, deal = Ledger().supply_price(a.item, a.store, a.pack_price, a.units)
+        print(f"${unit:.3f} each: " + ("DEAL, stock up" if deal else "not low enough to act on"))
+    elif a.cmd == "import-pricecharting":
+        print(f"Loaded {imports.pricecharting(a.csv):,} cards. `picks` now uses real yearly sales.")
+    elif a.cmd == "sold":
+        print(imports.sold_summary(a.csv).round(2).to_string())
+    elif a.cmd == "ebay":
+        for x in imports.ebay_active(a.query, a.max):
+            print(f"${x['price']:.2f}  {x['title']}\n    {x['url']}")

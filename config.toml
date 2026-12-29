@@ -1,0 +1,37 @@
+# Everything you are likely to tune lives here.
+
+[watchlist]
+# basis: poll = official Pokemon of the Year 2020 top 20; composite = Universe TCG 2026 ranking
+# (11 fan/search/market sources); market = filled by total TCGplayer card value.
+poll_or_composite = ["Pikachu","Charizard","Gengar","Umbreon","Eevee","Mew","Lucario","Dragonite","Rayquaza",
+  "Greninja","Mimikyu","Sylveon","Garchomp","Gardevoir","Tyranitar","Bulbasaur","Lugia"]
+market = ["Mewtwo","Gyarados","Blastoise","Snorlax","Raichu","Venusaur","Espeon","Celebi"]
+
+[screen]
+min_price = 5.0
+max_price = 75.0
+min_liquidity = 0.50      # share of days in the last 90 on which TCGplayer market price moved
+min_set_age_days = 120    # new sets usually fall after release
+
+[deal]
+target_pct = 0.70         # opening goal
+max_pct = 0.75            # walk away above this
+opening_pct = 0.60        # first offer
+min_net_profit = 5.0      # dollars, after fees, per deal
+# Assumed value vs Near Mint market price. Check against sold listings for expensive cards.
+condition = { NM = 1.0, LP = 0.85, MP = 0.65, HP = 0.45, DMG = 0.25 }
+
+[fees]                    # check against your own seller account
+pct = 0.1325
+fixed = 0.40
+ship_under_20 = 1.25      # stamped envelope, sleeve, toploader
+ship_20_plus = 5.00       # tracked bubble mailer
+
+[bankroll]
+start = 500.0
+goal = 10000.0
+reserve_pct = 0.10        # cash never committed to a single buy
+
+[supplies]                # normal cost per unit; alert when a price beats it by alert_pct
+alert_pct = 0.20
+baseline = { toploader = 0.15, penny_sleeve = 0.02, label = 0.06, bubble_mailer = 0.16 }

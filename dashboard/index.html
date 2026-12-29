@@ -1,0 +1,105 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+.cs{display:grid;gap:var(--cds-gap-xl);color:var(--color-fg);font-family:var(--font-anthropic-sans)}
+.cs h1{font:400 clamp(30px,5vw,46px)/1.08 var(--font-anthropic-serif);margin:0 0 10px}
+.cs h2{font-size:20px;margin:0 0 6px;font-weight:var(--cds-font-weight-medium)}
+.cs p{margin:0 0 12px;max-width:70ch;line-height:1.5}
+.cs .mut{color:var(--color-fg-muted);font-size:14px}
+.cs .kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--cds-gap-md)}
+.cs .kp>div,.cs .cd{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);min-width:0}
+.cs .kp b{display:block;font:400 32px/1.1 var(--font-anthropic-serif);margin-bottom:6px}
+.cs .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:var(--cds-gap-md)}
+.cs .ctl{display:flex;flex-wrap:wrap;gap:10px 16px;margin-bottom:12px;align-items:end}
+.cs .ctl label{display:grid;gap:4px;font-size:14px;color:var(--color-fg-muted)}
+.cs .sc{overflow-x:auto}
+.cs table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+.cs th,.cs td{text-align:right;padding:9px 10px;border-bottom:1px solid var(--color-border-line);white-space:nowrap}
+.cs th:first-child,.cs td:first-child{text-align:left;white-space:normal;min-width:190px}
+.cs th{color:var(--color-fg-muted);font-weight:var(--cds-font-weight-medium)}
+.cs td a{color:inherit;font-weight:var(--cds-font-weight-medium)}
+.cs td small{display:block;color:var(--color-fg-muted)}
+.cs .up{color:var(--color-ok)}.cs .dn{color:var(--color-bad)}
+.cs .ch{position:relative;min-height:260px}
+.cs .ch text{fill:var(--cds-text-secondary);font:var(--cds-font-size-caption) var(--font-anthropic-sans)}
+.cs .tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:8px;padding:8px 10px;font-size:13px;color:var(--color-fg);width:190px}
+</style>
+<div class="cs">
+<header>
+<h1>Pokémon cards worth hunting</h1>
+<p>Out of the cards of 25 popular Pokémon, <b data-draw="n" data-source="summary" data-field="passed">—</b> pass the price, trading and set-age checks. In the backtest, the top-ranked fifth had a typical six-month change of <b data-draw="top" data-source="summary" data-field="top_median">—</b>, against <b data-draw="all" data-source="summary" data-field="all_median">—</b> for all cards that passed.</p>
+<p class="mut">TCGplayer prices to <span data-draw="asof" data-source="summary" data-field="as_of">—</span>. The backtest covers a strong market and does not promise future gains.</p>
+</header>
+<section class="kp" id="key-numbers">
+<div><b data-draw="fees" data-source="summary" data-field="top_beat_fees">—</b>of top-ranked cards rose enough in six months to cover selling costs when bought at full market price</div>
+<div><b data-draw="worst" data-source="summary" data-field="worst_top_median">—</b>typical change of the top-ranked cards in the worst test period</div>
+<div><b data-draw="be" data-source="summary" data-field="breakeven_20">—</b>rise a $20 card needs to break even if you pay full market price</div>
+</section>
+<section class="cd" id="buy-list" data-embeddable>
+<h2>Buy list</h2>
+<p class="mut">“Pay up to” is the most to offer for a Near Mint copy. “Days traded” is the share of the last 90 days on which the market price moved, a stand-in for sales volume.</p>
+<div class="ctl">
+<label for="mon">Pokémon<select id="mon" class="dash-select" data-draw="mon" data-source="picks"></select></label>
+<label for="cap">Market price<select id="cap" class="dash-select"><option value="999">Up to $75</option><option value="40">Up to $40</option><option value="20">Up to $20</option><option value="10">Up to $10</option></select></label>
+<label for="ord">Order by<select id="ord" class="dash-select"><option value="score">Score</option><option value="days_traded">Days traded</option><option value="market">Lowest price</option><option value="chg_3m">Three-month change</option></select></label>
+</div>
+<div class="sc"><table data-source="picks" data-row-key="key">
+<thead><tr><th data-field="card">Card</th><th data-field="market">Market</th><th data-field="pay_up_to">Pay up to</th><th data-field="days_traded">Days traded</th><th data-field="chg_3m">3 months</th><th data-field="chg_12m">12 months</th><th data-field="score">Score</th></tr></thead>
+<tbody data-draw="rows"></tbody></table></div>
+<p class="mut">Showing up to 40 cards. Links open TCGplayer.</p>
+</section>
+<div class="two">
+<section class="cd" id="backtest" data-embeddable>
+<h2>Did the ranking work before?</h2>
+<p class="mut">Typical price change over the next six months, by start date. Each ranking used only what was known on that date.</p>
+<div class="ch" data-draw="bt" data-source="backtest"></div>
+</section>
+<section class="cd" id="by-pokemon" data-embeddable>
+<h2>Which Pokémon have risen most?</h2>
+<p class="mut">Typical 12-month change of cards that pass the checks today, with at least five such cards.</p>
+<div class="ch" data-draw="pk" data-source="pokemon"></div>
+</section>
+</div>
+</div>
+<script>
+{
+const pct=(v,s)=>v===''||v==null?'—':(s&&+v>0?'+':'')+Math.round(+v*100)+'%',usd=v=>'$'+(+v).toFixed(2);
+const one=(name,field,f)=>dash.draw(name,el=>{const s=dash.data('summary');el.textContent=s.status==='ok'&&s.data[0]?f(s.data[0][field]):'—'});
+one('n','passed',v=>(+v).toLocaleString('en-US'));one('top','top_median',v=>pct(v,1));one('all','all_median',v=>pct(v,1));
+one('fees','top_beat_fees',v=>pct(v));one('worst','worst_top_median',v=>pct(v,1));one('be','breakeven_20',v=>pct(v,1));
+one('asof','as_of',v=>d3.utcFormat('%B %-d, %Y')(new Date(v)));
+const val=id=>{const e=document.getElementById(id);return e?e.value:''};
+dash.draw('mon',el=>{const s=dash.data('picks'),old=el.value;const names=s.status==='ok'?[...new Set(s.data.map(r=>r.pokemon))].sort():[];
+ el.replaceChildren(new Option('All 25',''),...names.map(n=>new Option(n)));el.value=names.includes(old)?old:''});
+for(const id of['mon','cap','ord'])document.querySelectorAll('#'+id).forEach(e=>e.addEventListener('change',()=>dash.draw('rows')));
+dash.draw('rows',el=>{const s=dash.data('picks');
+ if(s.status!=='ok'){el.replaceChildren();if(s.status==='error'){const c=el.insertRow().insertCell();c.colSpan=7;c.textContent='The buy list could not be loaded.'}return}
+ const m=val('mon'),cap=+(val('cap')||999),o=val('ord')||'score';
+ const rows=s.data.filter(r=>(!m||r.pokemon===m)&&+r.market<=cap).sort((a,b)=>o==='market'?a.market-b.market:b[o]-a[o]).slice(0,40);
+ el.replaceChildren(...rows.map(r=>{const tr=document.createElement('tr');tr.dataset.key=r.key;
+  const c=tr.insertCell(),a=document.createElement('a'),sm=document.createElement('small');a.textContent=r.card;if(/^https:\/\//.test(r.url)){a.href=r.url;a.target='_blank';a.rel='noopener'}
+  sm.textContent=r.set+' · '+r.num+' · '+r.print;c.append(a,sm);
+  for(const[f,fn]of[['market',usd],['pay_up_to',usd],['days_traded',v=>pct(v)],['chg_3m',v=>pct(v,1)],['chg_12m',v=>pct(v,1)],['score',v=>Math.round(+v)]]){const d=tr.insertCell();d.textContent=fn(r[f]);if(f.startsWith('chg')&&r[f]!=='')d.className=+r[f]>=0?'up':'dn'}
+  return tr}));
+ if(!rows.length){const c=el.insertRow().insertCell();c.colSpan=7;c.textContent='No cards match these filters.'}});
+const tip=box=>box.append('div').attr('class','tip').style('display','none');
+const place=(t,x,y,w)=>t.style('display',null).style('left',Math.max(0,Math.min(x+12,w-192))+'px').style('top',Math.max(0,y-60)+'px');
+dash.draw('bt',el=>{const s=dash.data('backtest');el.replaceChildren();if(s.status!=='ok'){if(s.status==='error')el.textContent='The backtest could not be loaded.';return}
+ const D=s.data.map(r=>({d:new Date(r.date),t:+r.top_median,a:+r.all_median})),W=el.clientWidth,H=280,M={l:46,r:78,t:12,b:26},b=d3.select(el);
+ const x=d3.scaleUtc(d3.extent(D,r=>r.d),[M.l,W-M.r]),y=d3.scaleLinear([Math.min(0,d3.min(D,r=>Math.min(r.t,r.a))),d3.max(D,r=>Math.max(r.t,r.a))],[H-M.b,M.t]).nice();
+ const g=b.append('svg').attr('width',W).attr('height',H).attr('role','img').attr('aria-label','Six-month change of top-ranked cards against all cards, by start date');
+ for(const v of y.ticks(5)){g.append('line').attr('x1',M.l).attr('x2',W-M.r).attr('y1',y(v)).attr('y2',y(v)).style('stroke',v?'var(--cds-chart-grid)':'var(--cds-chart-axis)');g.append('text').attr('x',M.l-8).attr('y',y(v)+4).attr('text-anchor','end').text(pct(v,1))}
+ for(const v of x.ticks(Math.max(2,Math.floor(W/130))))g.append('text').attr('x',x(v)).attr('y',H-6).attr('text-anchor','middle').text(d3.utcFormat('%b %Y')(v));
+ const L=D[D.length-1],gap=Math.abs(y(L.t)-y(L.a))<16?(y(L.t)<=y(L.a)?-8:8):0;
+ for(const[k,c,n,o]of[['a','var(--cds-chart-muted)','All cards',-gap],['t',dash.colors[0],'Top fifth',gap]]){g.append('path').attr('d',d3.line(r=>x(r.d),r=>y(r[k]))(D)).style('fill','none').style('stroke',c).style('stroke-width',2.5);g.append('text').attr('x',W-M.r+8).attr('y',y(L[k])+4+o).text(n)}
+ const t=tip(b);g.on('pointermove',e=>{const[px]=d3.pointer(e),r=D[d3.minIndex(D,r=>Math.abs(x(r.d)-px))];t.text(`Bought ${d3.utcFormat('%b %-d, %Y')(r.d)}: top fifth ${pct(r.t,1)}, all cards ${pct(r.a,1)}`);place(t,x(r.d),y(r.t),W)}).on('pointerleave',()=>t.style('display','none'))});
+dash.draw('pk',el=>{const s=dash.data('pokemon');el.replaceChildren();if(s.status!=='ok'){if(s.status==='error')el.textContent='This chart could not be loaded.';return}
+ const D=s.data.map(r=>({n:r.pokemon,v:+r.chg_12m,c:r.cards,p:r.median_price})).sort((a,b)=>b.v-a.v),W=el.clientWidth,h=22,H=D.length*h+4,l=86,b=d3.select(el);
+ const x=d3.scaleLinear([Math.min(0,d3.min(D,r=>r.v)),Math.max(0,d3.max(D,r=>r.v))],[l+(d3.min(D,r=>r.v)<0?44:0),W-48]);
+ const g=b.append('svg').attr('width',W).attr('height',H).attr('role','img').attr('aria-label','Typical 12-month price change by Pokémon'),t=tip(b);
+ D.forEach((r,i)=>{const q=g.append('g').attr('transform',`translate(0,${i*h})`);q.append('rect').attr('width',W).attr('height',h).style('fill','transparent');q.append('text').attr('x',l-8).attr('y',15).attr('text-anchor','end').text(r.n);
+  q.append('rect').attr('x',Math.min(x(0),x(r.v))).attr('y',3).attr('width',Math.abs(x(r.v)-x(0))).attr('height',h-7).attr('rx',2).style('fill',dash.colors[0]);
+  q.append('text').attr('x',x(r.v)+(r.v<0?-5:5)).attr('y',15).attr('text-anchor',r.v<0?'end':'start').text(pct(r.v,1));
+  q.on('pointermove',e=>{const[px,py]=d3.pointer(e,el);t.text(`${r.n}: ${r.c} cards pass, typical price ${usd(r.p)}`);place(t,px,py,W)}).on('pointerleave',()=>t.style('display','none'))})});
+}
+</script>

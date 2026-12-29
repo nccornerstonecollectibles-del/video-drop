@@ -1,0 +1,33 @@
+"""Write the small CSV files the dashboard reads."""
+import json
+
+import numpy as np
+import pandas as pd
+
+from . import backtest as bt
+from .common import DATA
+from .score import breakeven, rank
+
+
+def export(top=400):
+    r = rank()
+    ev = json.loads((DATA / "evidence.json").read_text())
+    mk, _ = bt.weekly()
+    old = mk.iloc[-53]
+    r["chg_12m"] = [px / old.get((p, s), np.nan) - 1 for p, s, px in zip(r.pid, r["sub"], r.price)]
+    r["chg_3m"] = np.exp(r.mom13) - 1
+    out = r.assign(key=r.pid.astype(str) + "-" + r["sub"], card=r.name, print=r["sub"], market=r.price, days_traded=r.liq_daily)
+    cols = ["key", "pokemon", "card", "set", "num", "print", "rarity", "market", "low", "pay_up_to", "days_traded",
+            "chg_3m", "chg_12m", "score", "url"]
+    d = DATA / "dash"
+    d.mkdir(exist_ok=True)
+    out[cols].head(top).round(4).to_csv(d / "picks.csv", index=False)
+    wf = pd.DataFrame(ev["walk_forward"])
+    wf.to_csv(d / "backtest.csv", index=False)
+    g = r.dropna(subset=["chg_12m"]).groupby("pokemon").agg(
+        chg_12m=("chg_12m", "median"), cards=("pid", "size"), median_price=("price", "median")).reset_index()
+    g[g.cards >= 5].round(4).to_csv(d / "pokemon.csv", index=False)
+    pd.DataFrame([dict(as_of=ev["as_of"], passed=len(r), top_median=wf.top_median.mean(), all_median=wf.all_median.mean(),
+                       top_beat_fees=wf.top_beat_fees.mean(), worst_top_median=wf.top_median.min(),
+                       breakeven_20=breakeven(20))]).round(4).to_csv(d / "summary.csv", index=False)
+    return d
