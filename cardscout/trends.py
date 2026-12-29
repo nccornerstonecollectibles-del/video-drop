@@ -5,7 +5,7 @@ import subprocess
 import pandas as pd
 
 from .common import CFG, DATA, ROOT, load_history
-from .sync import species
+from .sync import sealed, species
 
 REPORTS = ROOT / "reports"
 
@@ -28,9 +28,10 @@ def snapshot():
     px = h.pivot(index="day", columns=["pid", "sub"], values="mkt").sort_index()
     d = pd.DataFrame({"price": px.iloc[-1], "d1": change(px, 1), "d7": change(px, 7), "d30": change(px, 30),
                       "d90": change(px, 90)}).dropna(subset=["price"]).reset_index()
-    d = d.join(P[["name", "set", "url"]], on="pid")
+    d = d.join(P[["name", "set", "url", "num"]], on="pid")
+    boxes = d[sealed(d)]
     d["pokemon"] = d.name.map(species)
-    return d[d.pokemon.notna() & ~d.set.isin(CFG["screen"]["skip_sets"])], px.index[-1].date()
+    return d[d.num.notna() & d.pokemon.notna() & ~d.set.isin(CFG["screen"]["skip_sets"])], boxes, px.index[-1].date()
 
 
 def pct(v):
@@ -43,7 +44,7 @@ def rows(d, col):
 
 def report(picks, previous):
     """Write reports/<date>.md. `previous` is yesterday's top list of card keys, or None."""
-    d, day = snapshot()
+    d, boxes, day = snapshot()
     s = CFG["screen"]
     band = d[d.price.between(s["min_price"], s["max_price"])]
     keys = picks.pid.astype(str) + "-" + picks["sub"]
@@ -61,6 +62,10 @@ def report(picks, previous):
     g = band.groupby("pokemon")[["d7", "d30", "d90"]].median().sort_values("d30", ascending=False)
     o += ["", "## By Pokemon (typical change)", "", "| Pokemon | 7 days | 30 days | 90 days |", "|---|---|---|---|"]
     o += [f"| {k} | {pct(r.d7)} | {pct(r.d30)} | {pct(r.d90)} |" for k, r in g.iterrows()]
+    boxes = boxes[boxes.price.between(30, 300) & boxes.d90.notna()]
+    o += ["", f"## Sealed boxes, $30 to $300 (typical change {pct(boxes.d30.median())} in 30 days, {pct(boxes.d90.median())} in 90)"]
+    o += ["", "| Product | Set | Market | 90 days |", "|---|---|---|---|"]
+    o += rows(boxes.nlargest(5, "d90"), "d90") + rows(boxes.nsmallest(5, "d90"), "d90")
     o += ["", f"Source: TCGplayer market prices via tcgcsv.com. Written {dt.date.today()}. Past moves do not predict future ones."]
     REPORTS.mkdir(exist_ok=True)
     f = REPORTS / f"{day}.md"

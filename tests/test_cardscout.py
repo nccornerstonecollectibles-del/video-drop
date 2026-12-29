@@ -62,7 +62,7 @@ def test_sold_csv(tmp_path):
 def test_weekly_grid_stays_on_mondays(monkeypatch, tmp_path):
     from cardscout import backtest
     monkeypatch.setattr(backtest, "DATA", tmp_path)
-    pd.DataFrame([dict(pid=1, name="Pikachu", set="Base")]).to_parquet(tmp_path / "products.parquet")
+    pd.DataFrame([dict(pid=1, name="Pikachu", set="Base", num="1/2")]).to_parquet(tmp_path / "products.parquet")
     days = ["2026-12-14", "2026-12-21", "2026-12-28", "2026-12-29"]
     h = pd.DataFrame([dict(pid=1, sub="Normal", low=1.0, mkt=float(i), day=d) for i, d in enumerate(days)])
     assert list(backtest.weekly(h)[0].iloc[:, 0]) == [0, 1, 2]

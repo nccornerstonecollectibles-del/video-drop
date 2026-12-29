@@ -14,8 +14,8 @@ def weekly(panel=None, latest=False):
     With latest=True the last row is the newest day, for ranking today's cards.
     """
     p = load_history() if panel is None else panel
-    P = pd.read_parquet(DATA / "products.parquet", columns=["pid", "name", "set"])
-    P = P[~P.set.isin(CFG["screen"]["skip_sets"]) & P.name.map(species).notna()]
+    P = pd.read_parquet(DATA / "products.parquet", columns=["pid", "name", "set", "num"])
+    P = P[P.num.notna() & ~P.set.isin(CFG["screen"]["skip_sets"]) & P.name.map(species).notna()]
     p = p[p.pid.isin(P.pid)]
     p = p.assign(day=pd.to_datetime(p.day))
     first, last = p.day.min(), p.day.max()

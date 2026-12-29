@@ -37,6 +37,13 @@ def species(name):
     return min(hits)[1] if hits else None
 
 
+def sealed(products):
+    """Rows that are unopened boxes and bundles, without cases or code cards."""
+    n = products.name
+    return (products.num.isna() & n.str.contains("Booster Box|Elite Trainer Box|Booster Bundle|Premium Collection")
+            & ~n.str.contains("Case|Code Card"))
+
+
 def price_rows(gid, results):
     return [(gid, q["productId"], q["subTypeName"], q["lowPrice"], q["midPrice"], q["marketPrice"]) for q in results]
 
@@ -52,8 +59,9 @@ def product_rows(group, results):
 
 
 def add_to_history(day, prices, products):
-    """Append one day of watched-card prices to the history file kept in git."""
-    ids = set(products.loc[products.hp.notna() & products.name.map(species).notna(), "pid"])
+    """Add one day of watched-card and sealed-product prices to the history kept in git."""
+    cards = products.hp.notna() & products.name.map(species).notna()
+    ids = set(products.loc[cards | sealed(products), "pid"])
     new = prices.loc[prices.pid.isin(ids) & prices.mkt.notna(), ["pid", "sub", "low", "mkt"]].assign(day=str(day))
     save_history(new)
 
