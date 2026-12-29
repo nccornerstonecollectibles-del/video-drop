@@ -3,14 +3,13 @@
 | Asked for | State | What unblocks it |
 |---|---|---|
 | Scan Facebook Marketplace 24/7 | Not possible directly: Facebook bans automated collection | Marketplace alert emails read through a Gmail connector, if Facebook sends them for this account; else pasted listings |
-| Negotiate with sellers automatically | Drafts only; the user sends | No approved route for automated Marketplace messages |
-| PriceCharting trends | Importer built, not tried on a real file | Legendary plan ($49/month) CSV |
+| Negotiate with sellers automatically | Every message is written for the user; they send it | No hidden bots. Possible: a Facebook Page where sellers message first, answered through Meta's official tools |
+| Real sales counts and graded prices | PriceCharting ruled out by the user | eBay Product Research rows, card by card |
 | eBay sold prices, charted | Summary command built, no data yet; no chart | Rows from Product Research in Seller Hub |
 | eBay live listings | Built, never run | Developer keys (free) |
-| SortSwift, eBay and Shopify profit sync | Manual ledger only | SortSwift CSV export; Shopify connector if there is a store |
+| eBay profit sync | Manual ledger; the user has no SortSwift or Shopify | eBay order export (CSV) |
 | Watch supply prices around the clock | Manual price check only | A permitted price source or store sale emails |
-| 30 years of card prices | Archive starts February 2024; saved from late 2024 so far | Backfill adds up to 8 weeks a day; earlier prices need PriceCharting charts |
+| 30 years of card prices | Archive starts February 2024; saved from late 2024 so far | Backfill adds up to 8 weeks a day; no free source found for earlier prices |
 | Condition from photos | Claude can judge photos sent in chat; not tested | Listing photos |
-| Impeccable plugin | Held back: runs a downloaded program unsandboxed on every edit | The user's decision |
-| Last 30 Days plugin | Installed; most sources blocked by the network | Allow its hosts |
+| Last 30 Days plugin | Installed; Hacker News works, the Reddit archive returned server errors on 2026-12-29 | Retry the archive later. Reddit site, YouTube, X and TikTok need logins, keys or extra tools |
 | Claudex Loop plugin | Installed; cannot run its ChatGPT half | Codex CLI and an OpenAI login |

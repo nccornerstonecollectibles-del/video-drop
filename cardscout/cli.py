@@ -21,6 +21,8 @@ def main(argv=None):
     p.add_argument("cards", nargs="*")
     p.add_argument("--ask", type=float)
     p.add_argument("--ignore-cash", action="store_true")
+    p.add_argument("--seller", type=float, help="price the seller just named; prints your next message")
+    p.add_argument("--offered", type=float, default=0, help="your last offer, if you made one")
     p = sub.add_parser("buy")
     p.add_argument("item"), p.add_argument("cost", type=float)
     p.add_argument("--qty", type=int, default=1), p.add_argument("--source", default="")
@@ -33,8 +35,6 @@ def main(argv=None):
     sub.add_parser("status", help="cash, money tied up, revenue, net profit, next budget")
     p = sub.add_parser("supply", help="log a supply price; says whether it beats your normal cost")
     p.add_argument("item"), p.add_argument("store"), p.add_argument("pack_price", type=float), p.add_argument("units", type=int)
-    p = sub.add_parser("import-pricecharting")
-    p.add_argument("csv")
     p = sub.add_parser("sold", help="summarise a CSV of sold listings")
     p.add_argument("csv")
     p = sub.add_parser("ebay", help="live eBay listings via the official API")
@@ -58,7 +58,8 @@ def run(a):
     elif a.cmd == "deal":
         text = "\n".join(a.cards) if a.cards else sys.stdin.read()
         cash = None if a.ignore_cash else Ledger().cash()
-        print(deals.render(deals.evaluate(text, a.ask, cash)))
+        ev = deals.evaluate(text, a.ask, cash)
+        print(deals.render(ev) if a.seller is None else deals.render_reply(ev, a.seller, a.offered))
     elif a.cmd == "buy":
         L = Ledger()
         print(f"Lot {L.buy(a.item, a.cost, a.qty, a.source)} recorded. Cash left ${L.cash():,.2f}")
@@ -75,8 +76,6 @@ def run(a):
     elif a.cmd == "supply":
         unit, deal = Ledger().supply_price(a.item, a.store, a.pack_price, a.units)
         print(f"${unit:.3f} each: " + ("DEAL, stock up" if deal else "not low enough to act on"))
-    elif a.cmd == "import-pricecharting":
-        print(f"Loaded {imports.pricecharting(a.csv):,} cards. `picks` now uses real yearly sales.")
     elif a.cmd == "sold":
         print(imports.sold_summary(a.csv).round(2).to_string())
     elif a.cmd == "ebay":

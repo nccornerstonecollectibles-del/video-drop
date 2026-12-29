@@ -97,6 +97,31 @@ def message(ev):
             f"If they look good I could do ${opening} cash and pick up at a time that suits you.")
 
 
+def reply(ev, seller, ours=0):
+    """Next move after the seller names a price. Returns (action, offer, message). Never goes above the ceiling."""
+    target, ceiling = int(ev["target"]), int(ev["ceiling"])
+    if ev["verdict"].startswith("PASS: no profit") or ceiling < 1:
+        return "WALK AWAY", 0, "Thanks for getting back to me. I'm going to pass on this one. Good luck with the sale!"
+    if seller <= max(target, ours) or (seller <= ceiling and ours >= target):
+        return "ACCEPT", seller, f"${seller:g} works for me, as long as the cards match the photos. When and where is good to meet?"
+    if ours >= ceiling:
+        return "WALK AWAY", ours, (f"I understand. ${ours:g} is the most I can do, so I'll leave it there. "
+                                   "If it's still for sale later, feel free to message me.")
+    if ours < target:
+        offer = target if ours else max(1, int(ev["opening"]))
+        n = sum(r["qty"] for r in ev["rows"])
+        return "COUNTER", offer, (f"Thanks! Going by TCGplayer prices, I have {'it' if n == 1 else 'the lot'} at about ${ev['value']:.0f} in "
+                                  f"this condition, and I need room for fees and shipping. Would you take ${offer} cash? I can pick up.")
+    return "FINAL OFFER", ceiling, f"I can stretch to ${ceiling} cash, and that's my best. I can pick up whenever suits you."
+
+
+def render_reply(ev, seller, ours=0):
+    action, offer, text = reply(ev, seller, ours)
+    share = f" ({offer / ev['value']:.0%} of value)" if ev["value"] and offer else ""
+    o = [f"{action}: ${offer:g}{share}. Walk away above ${ev['ceiling']:.0f}."]
+    return "\n".join(o + [f"  NOT PRICED {p}" for p in ev["problems"]] + ["\nSend this yourself:", text])
+
+
 def render(ev):
     o = [f"VERDICT: {ev['verdict']}"]
     for r in ev["rows"]:

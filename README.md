@@ -21,7 +21,6 @@ Settings (Pokemon, price range, offer percentages, fees, bankroll) are in `confi
 | Source | How it connects | What you do | Cost |
 |---|---|---|---|
 | TCGplayer | Prices for every card through tcgcsv.com, a public daily copy of its API | Nothing, working now. TCGplayer's terms ban collecting from its own site | Free |
-| PriceCharting | Official API token or CSV: yearly units sold, graded prices | Subscribe to Legendary, download the Pokemon CSV, run `import-pricecharting file.csv`. The site refuses automated visits without it | $49 a month (December 2026) |
 | eBay live listings | Official Browse API (`ebay` command) | Make a free developer account and create production keys | Free |
 | eBay sold prices | Product Research in Seller Hub, about 3 years of history | Look up a card, save the rows as CSV, run `sold file.csv` | Free with Seller Hub |
 | Facebook Marketplace | Saved-search alerts, then paste text or a screenshot to the agent | Turn on alerts for "pokemon cards" and similar | Free |
@@ -35,7 +34,7 @@ Never paste passwords into a chat or this repo. Keys belong in the environment's
 
 1. Cards of 25 popular Pokemon, $10 to $75, from sets at least 120 days old.
 2. Volume screen: TCGplayer publishes no sales counts, but its market price is built from sales, so the share of the
-   last 13 weeks in which it moved stands in for volume. A PriceCharting import adds real yearly sales.
+   last 13 weeks in which it moved stands in for volume.
 3. Signals are weighted by how well they ranked after-cost returns over the following 26 weeks, and dropped if the two halves of
    history disagree. `cardscout/backtest.py` holds the test, `data/evidence.json` the latest result.
 

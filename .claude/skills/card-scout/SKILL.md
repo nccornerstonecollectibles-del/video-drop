@@ -24,6 +24,8 @@ Run commands from the repo root as `python3 -m cardscout <command>`. First use i
 6. Give the verdict, the walk-away price and the draft message.
 
 ## Negotiating
+When the seller answers, run `deal --seller <their price> --offered <our last offer>` with the same card lines. It
+prints accept, counter, final offer or walk away, and the exact message for the user to send.
 Open near 60% of value, aim for 70%, never exceed the ceiling the tool prints. Drafts must be honest: no invented
 competing offers, no false claims about condition or value. If a seller clearly does not know a card is valuable,
 tell the user, who decides.
@@ -42,7 +44,8 @@ tell the user, who decides.
 - Supply price seen: `supply toploader Amazon 20 200`
 
 ## Better data when available
-- PriceCharting paid CSV: `import-pricecharting file.csv` adds real yearly units sold and graded prices.
+- PriceCharting: the user has ruled out paying for it. Do not suggest it again.
+- What collectors are saying: `/last30days <card or set>` (Reddit archive and Hacker News). Treat posts as opinion, not price data.
 - eBay sold results saved as CSV: `sold file.csv` gives the median and range, raw and graded apart.
 - `ebay "charizard 199/165" --max 220` lists live listings once EBAY_CLIENT_ID and EBAY_CLIENT_SECRET are set.
 

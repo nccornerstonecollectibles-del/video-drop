@@ -1,9 +1,15 @@
 {
+  "env": {
+    "FROM_BROWSER": "off",
+    "BROWSER_CONSENT": "false",
+    "DO_NOT_TRACK": "1"
+  },
   "enabledPlugins": {
     "playwright@claude-plugins-official": true,
     "hyperframes@claude-plugins-official": true,
     "claudex-loop@claudex-loop": true,
-    "last30days@last30days-skill": true
+    "last30days@last30days-skill": true,
+    "impeccable@impeccable": true
   },
   "extraKnownMarketplaces": {
     "claude-plugins-official": {
@@ -23,10 +29,12 @@
         "source": "github",
         "repo": "mvanhorn/last30days-skill"
       }
+    },
+    "impeccable": {
+      "source": {
+        "source": "github",
+        "repo": "pbakaus/impeccable"
+      }
     }
-  },
-  "env": {
-    "FROM_BROWSER": "off",
-    "BROWSER_CONSENT": "false"
   }
 }

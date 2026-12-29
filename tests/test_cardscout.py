@@ -67,3 +67,18 @@ def test_weekly_grid_stays_on_mondays(monkeypatch, tmp_path):
     h = pd.DataFrame([dict(pid=1, sub="Normal", low=1.0, mkt=float(i), day=d) for i, d in enumerate(days)])
     assert list(backtest.weekly(h)[0].iloc[:, 0]) == [0, 1, 2]
     assert list(backtest.weekly(h, latest=True)[0].iloc[:, 0]) == [0, 1, 3]
+
+
+def test_reply_steps_up_and_stops_at_ceiling():
+    e = deals.evaluate("Charizard ex 199/165 NM", cat=CAT)
+    act, offer, _ = deals.reply(e, 10_000)
+    seen = [offer]
+    for _ in range(5):
+        act, offer, _ = deals.reply(e, 10_000, offer)
+        if act == "WALK AWAY":
+            break
+        seen.append(offer)
+    assert act == "WALK AWAY" and seen == sorted(set(seen)) and len(seen) == 3
+    assert max(seen) <= e["ceiling"]
+    assert deals.reply(e, seen[0], seen[0])[0] == "ACCEPT"
+    assert deals.reply(e, e["ceiling"] + 1, seen[1])[0] != "ACCEPT"

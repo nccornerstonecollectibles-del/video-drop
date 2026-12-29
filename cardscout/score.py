@@ -63,9 +63,6 @@ def rank(save=True):
     f = bt.features(mk, lo, len(mk) - 1, P["pub"])
     f["low"] = lo.iloc[-1]
     ok = bt.screen(f).copy()
-    pc = DATA / "pricecharting.parquet"
-    if pc.exists():
-        ok = ok.join(pd.read_parquet(pc).set_index("pid"), on="pid")
     ok["score"] = (combine(ok, w).rank(pct=True) * 100).round(1)
     ok = ok.reset_index().join(P[["name", "set", "num", "rarity", "url"]], on="pid")
     ok["pokemon"] = ok.name.map(species)
@@ -89,6 +86,4 @@ def table(r, top=25, per_pokemon=3):
         "market": r.price.map("${:.2f}".format), "3mo": (np.exp(r.mom13) - 1).map("{:+.0%}".format),
         "vs high": (np.exp(r.off_high) - 1).map("{:+.0%}".format), "weeks traded": r.liq.map("{:.0%}".format),
         "pay up to": r.pay_up_to.map("${:.2f}".format)})
-    if "yearly_sales" in r:
-        out["sold/yr"] = r.yearly_sales
     return out.to_string(index=False)

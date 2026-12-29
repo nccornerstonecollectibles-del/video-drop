@@ -1,31 +1,13 @@
-"""Bring in data from accounts you own: PriceCharting CSV, eBay sold exports, eBay's official API."""
+"""Bring in data from accounts you own: eBay sold exports, eBay's official API."""
 import os
 import re
 
 import pandas as pd
 import requests
 
-from .common import DATA
-
 
 def money(s):
     return pd.to_numeric(s.astype(str).str.replace(r"[^0-9.]", "", regex=True), errors="coerce")
-
-
-def pricecharting(path):
-    """Load the CSV from PriceCharting's paid plan. Adds yearly units sold and graded prices."""
-    d = pd.read_csv(path, dtype=str)
-    d.columns = [c.strip().lower() for c in d.columns]
-    if "tcg-id" not in d or "sales-volume" not in d:
-        raise ValueError(f"Expected 'tcg-id' and 'sales-volume' columns, found {list(d.columns)}")
-    names = {"loose-price": "pc_raw", "graded-price": "pc_grade9", "manual-only-price": "pc_psa10"}
-    out = pd.DataFrame({"pid": pd.to_numeric(d["tcg-id"], errors="coerce"), "yearly_sales": money(d["sales-volume"])})
-    for k, v in names.items():
-        if k in d:
-            out[v] = money(d[k])
-    out = out.dropna(subset=["pid"]).astype({"pid": int}).drop_duplicates("pid")
-    out.to_parquet(DATA / "pricecharting.parquet", index=False)
-    return len(out)
 
 
 def sold_summary(path):
