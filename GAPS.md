@@ -14,3 +14,4 @@
 | Condition from photos | Claude can judge photos sent in chat; not tested | Listing photos |
 | Last 30 Days plugin | Installed; Hacker News works, the Reddit archive returned server errors on 2026-12-29 | Retry the archive later. Reddit site, YouTube, X and TikTok need logins, keys or extra tools |
 | Claudex Loop plugin | Installed; cannot run its ChatGPT half | Codex CLI and an OpenAI login |
+| Find live Facebook listings unprompted | Web search tried 2026-12-29: old copies, no working links | The user's own Marketplace alerts, by email or phone |
