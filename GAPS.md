@@ -6,7 +6,8 @@
 | Negotiate with sellers automatically | Every message is written for the user; they send it | No hidden bots. Possible: a Facebook Page where sellers message first, answered through Meta's official tools |
 | Real sales counts and graded prices | PriceCharting ruled out by the user | eBay Product Research rows, card by card |
 | eBay sold prices, charted | Summary command built, no data yet; no chart | Rows from Product Research in Seller Hub |
-| eBay live listings | Built, never run | Developer keys (free) |
+| eBay live listings | `hunt` searches and prices them; never run live | Developer keys (free); eBay may need to approve the account |
+| Automatic replies to sellers | `page` agent built and tested offline only | See PAGE_PLAN.md |
 | eBay profit sync | Manual ledger; the user has no SortSwift or Shopify | eBay order export (CSV) |
 | Watch supply prices around the clock | Manual price check only | A permitted price source or store sale emails |
 | 30 years of card prices | Archive starts February 2024; saved from late 2024 so far | Backfill adds up to 8 weeks a day; no free source found for earlier prices |

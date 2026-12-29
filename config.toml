@@ -22,6 +22,10 @@ min_net_profit = 5.0      # dollars, after fees, per deal
 # Assumed value vs Near Mint market price. Check against sold listings for expensive cards.
 condition = { NM = 1.0, LP = 0.85, MP = 0.65, HP = 0.45, DMG = 0.25 }
 
+[page]                    # limits for the Facebook Page reply agent; anything above goes to a person
+max_auto_value = 250      # dollars of market value in one lot
+max_auto_card = 100       # dollars for a single card
+
 [fees]                    # check against your own seller account
 pct = 0.1325
 fixed = 0.40

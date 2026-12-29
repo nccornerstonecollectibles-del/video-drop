@@ -1,13 +1,14 @@
 import pandas as pd
 import pytest
 
-from cardscout import deals, imports, sync
+from cardscout import deals, hunt, imports, page, sync
 from cardscout.ledger import Ledger
 
 CAT = pd.DataFrame([
     dict(name="Charizard ex - 199/165", set="151", sub="Holofoil", num="199/165", n="199", tot="165", mkt=300.0, url="u"),
     dict(name="Pikachu", set="Base", sub="Normal", num="025/100", n="25", tot="100", mkt=10.0, url="u"),
     dict(name="Pikachu", set="Base", sub="Reverse Holofoil", num="025/100", n="25", tot="100", mkt=30.0, url="u"),
+    dict(name="Mew", set="X", sub="Holofoil", num="80/90", n="80", tot="90", mkt=80.0, url="u"),
 ])
 
 
@@ -82,3 +83,48 @@ def test_reply_steps_up_and_stops_at_ceiling():
     assert max(seen) <= e["ceiling"]
     assert deals.reply(e, seen[0], seen[0])[0] == "ACCEPT"
     assert deals.reply(e, e["ceiling"] + 1, seen[1])[0] != "ACCEPT"
+
+
+def test_hunt_judges_listings():
+    x = dict(title="Pikachu 025/100 reverse holo NM", price=12.0, shipping=1.0, best_offer=False, url="u")
+    assert hunt.judge(x, CAT)["action"] == "BUY"
+    assert hunt.judge(dict(x, price=29.0), CAT) is None
+    assert hunt.judge(dict(x, price=20.0, best_offer=True), CAT)["action"].startswith("OFFER")
+    for bad in ("PSA 9 Pikachu 025/100", "Pikachu 025/100 Japanese", "Pikachu card lot 025/100"):
+        assert hunt.judge(dict(x, title=bad), CAT) is None
+    assert hunt.judge(dict(x, shipping=None), CAT) is None
+
+
+def chat(*msgs, cat=CAT):
+    s, out = {}, []
+    for m in msgs:
+        out.append(page.step(s, m, cat=cat))
+    return s, out
+
+
+def test_page_negotiates_and_hands_over():
+    lot = "Mew 80/90 NM"
+    s, out = chat("hi", lot, "no, I want $75", "deal")
+    assert "automated" in out[0][0] and "automated" not in out[1][0]
+    assert "$48" in out[1][0] and "$56" in out[2][0]
+    assert chat(lot, "can we meet at 5")[1][1][1] is None
+    assert out[3][1].startswith("AGREED") and s["stage"] == "person"
+    assert page.step(s, "hello?", cat=CAT) == (None, None)
+    s, out = chat(lot, "$500", "$500", "$500", "$500")
+    assert s["ours"] <= deals.evaluate(lot, cat=CAT)["ceiling"] and s["stage"] == "person"
+
+
+def test_page_sends_doubtful_cases_to_a_person():
+    for m in ("Charizard ex 199/165 NM", "Snorlax 199/165", "is this a real human?"):
+        s, out = chat(m)
+        assert s["stage"] == "person" and out[0][1]
+
+
+def test_page_webhook_guards(tmp_path):
+    assert page.signed(b"x", "sha256=" + page.hmac.new(b"k", b"x", "sha256").hexdigest(), "k")
+    assert not page.signed(b"x", None, "k")
+    sent, st = [], page.Store(tmp_path / "p.db")
+    ev = {"sender": {"id": "1"}, "message": {"mid": "m1", "text": "hi"}}
+    st.handle(ev, lambda *a: sent.append(a), CAT), st.handle(ev, lambda *a: sent.append(a), CAT)
+    st.handle({"sender": {"id": "1"}, "message": {"mid": "m2", "is_echo": True}}, lambda *a: sent.append(a), CAT)
+    assert len(sent) == 1

@@ -1,9 +1,12 @@
 """Bring in data from accounts you own: eBay sold exports, eBay's official API."""
 import os
 import re
+import time
 
 import pandas as pd
 import requests
+
+_token = None
 
 
 def money(s):
@@ -24,18 +27,31 @@ def sold_summary(path):
     return d.groupby("kind").price.describe(percentiles=[.25, .5, .75])[["count", "25%", "50%", "75%"]]
 
 
-def ebay_active(query, max_price):
-    """Live eBay listings through the official Browse API. Needs free developer keys in the environment."""
+def ebay_token():
+    global _token
+    if _token and _token[1] > time.time():
+        return _token[0]
     cid, sec = os.environ.get("EBAY_CLIENT_ID"), os.environ.get("EBAY_CLIENT_SECRET")
     if not cid or not sec:
         raise SystemExit("Set EBAY_CLIENT_ID and EBAY_CLIENT_SECRET (free at developer.ebay.com).")
-    tok = requests.post("https://api.ebay.com/identity/v1/oauth2/token", auth=(cid, sec), timeout=30,
-                        data={"grant_type": "client_credentials", "scope": "https://api.ebay.com/oauth/api_scope"})
-    tok.raise_for_status()
+    r = requests.post("https://api.ebay.com/identity/v1/oauth2/token", auth=(cid, sec), timeout=30,
+                      data={"grant_type": "client_credentials", "scope": "https://api.ebay.com/oauth/api_scope"})
+    r.raise_for_status()
+    _token = r.json()["access_token"], time.time() + r.json()["expires_in"] - 120
+    return _token[0]
+
+
+def ebay_active(query, max_price):
+    """Live eBay listings through the official Browse API. Needs free developer keys in the environment."""
     r = requests.get("https://api.ebay.com/buy/browse/v1/item_summary/search", timeout=30,
-                     headers={"Authorization": f"Bearer {tok.json()['access_token']}"},
+                     headers={"Authorization": f"Bearer {ebay_token()}"},
                      params={"q": query, "limit": 50, "sort": "newlyListed",
                              "filter": f"price:[..{max_price}],priceCurrency:USD,buyingOptions:{{FIXED_PRICE|BEST_OFFER}}"})
     r.raise_for_status()
-    return [dict(title=x["title"], price=float(x["price"]["value"]), url=x["itemWebUrl"])
-            for x in r.json().get("itemSummaries", []) if "price" in x]
+    out = []
+    for x in r.json().get("itemSummaries", []):
+        ship = (x.get("shippingOptions") or [{}])[0].get("shippingCost")  # missing means unknown, not free
+        if "price" in x:
+            out.append(dict(title=x["title"], price=float(x["price"]["value"]), url=x["itemWebUrl"],
+                            shipping=float(ship["value"]) if ship else None, best_offer="BEST_OFFER" in x.get("buyingOptions", [])))
+    return out

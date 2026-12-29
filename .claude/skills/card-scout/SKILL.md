@@ -14,6 +14,10 @@ Run commands from the repo root as `python3 -m cardscout <command>`. First use i
 3. Commit and push `data/history` and `reports`. Never re-download archive days already in `data/history`.
 4. If HTTP 429 appears, stop and try the next day. Do not retry in a loop.
 
+## Finding deals
+The user wants deals brought to them, not to search. `hunt` runs in the daily report. Put its best leads first in the daily
+summary with links, and say condition is unchecked. Once eBay keys exist, run `hunt` in the daily routine too.
+
 ## A listing arrives (text, screenshot or link text)
 1. Read every card you can see. Write one line per card: `2x Charizard ex 199/165 LP`. The number matters most.
 2. From photos, judge condition from corners, edges, surface and centering. When unsure, go one grade lower.

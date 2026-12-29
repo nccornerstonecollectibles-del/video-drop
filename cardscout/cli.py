@@ -1,5 +1,6 @@
 """python -m cardscout <command>. See .claude/skills/card-scout/SKILL.md for the workflow."""
 import argparse
+import os
 import sys
 
 from . import deals, imports, sync
@@ -39,6 +40,9 @@ def main(argv=None):
     p.add_argument("csv")
     p = sub.add_parser("ebay", help="live eBay listings via the official API")
     p.add_argument("query"), p.add_argument("--max", type=float, default=100)
+    p = sub.add_parser("hunt", help="find underpriced cards on TCGplayer, and on eBay once keys are set")
+    p.add_argument("--top", type=int, default=60, help="ranked cards to search on eBay")
+    sub.add_parser("page", help="run the Facebook Page reply agent (needs a public host)")
     a = ap.parse_args(argv)
     try:
         return run(a)
@@ -76,6 +80,19 @@ def run(a):
     elif a.cmd == "supply":
         unit, deal = Ledger().supply_price(a.item, a.store, a.pack_price, a.units)
         print(f"${unit:.3f} each: " + ("DEAL, stock up" if deal else "not low enough to act on"))
+    elif a.cmd == "hunt":
+        from . import hunt
+        lines, day = hunt.tcg_lines()
+        print(f"TCGplayer, {day}:\n" + "\n".join(lines) + "\neBay:")
+        if not os.environ.get("EBAY_CLIENT_ID"):
+            print("- Not searched: no eBay keys yet.")
+            return
+        for x in hunt.ebay(a.top):
+            print(f"- {x['action']} | ${x['landed']:.2f} with postage, {x['share']:.0%} of ${x['value']:.2f} | profit about ${x['profit']:.0f} | "
+                  f"{x['title']}\n  {x['url']}")
+    elif a.cmd == "page":
+        from . import page
+        page.serve()
     elif a.cmd == "sold":
         print(imports.sold_summary(a.csv).round(2).to_string())
     elif a.cmd == "ebay":

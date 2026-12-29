@@ -56,6 +56,9 @@ def report(picks, previous):
         new, gone = top[~top.key.isin(previous)], len(set(previous) - set(top.key))
         o += ["", f"## New in the top 50 ({len(new)} in, {gone} out)", ""]
         o += [f"- [{r['name']}]({r.url}), {r.set}: market ${r.price:.2f}, pay up to ${r.pay_up_to:.2f}" for _, r in new.head(15).iterrows()]
+    from .hunt import tcg_lines
+    o += ["", "## Possible bargains on TCGplayer", "Cheapest listing just fell well below that card's usual level. Check the condition first.", ""]
+    o += tcg_lines()[0]
     head = ["", "| Card | Set | Market | Change |", "|---|---|---|---|"]
     o += ["", "## Biggest 7-day rises"] + head + rows(band.nlargest(10, "d7"), "d7")
     o += ["", "## Biggest 7-day falls"] + head + rows(band.nsmallest(10, "d7"), "d7")

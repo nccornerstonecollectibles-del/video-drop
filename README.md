@@ -30,6 +30,14 @@ the agent never does either. eBay's sold-data API exists but is limited to appro
 
 Never paste passwords into a chat or this repo. Keys belong in the environment's secrets.
 
+## Finding deals and buying through a Page
+
+- `hunt` lists TCGplayer cards whose cheapest listing just dropped, and searches eBay's official API once keys are set. It is
+  part of the daily report. Nothing is bought automatically; eBay's user agreement bans agents that order without a person.
+- `page` runs a reply agent for a Facebook Page. Sellers write first, it says it is automated, offers 60%, moves to 70% and
+  stops at 75% or lower. Photos, unclear cards and lots over the limits in `config.toml` go to a person, as does every agreed
+  price. `PAGE_PLAN.md` has the launch steps.
+
 ## How the ranking works
 
 1. Cards of 25 popular Pokemon, $10 to $75, from sets at least 120 days old.
