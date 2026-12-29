@@ -9,10 +9,10 @@ Run commands from the repo root as `python3 -m cardscout <command>`. First use i
 `pip install -r requirements.txt`, then `sync`.
 
 ## Daily routine
-1. `sync` (once a day at most; the source updates about 20:00 UTC).
-2. `picks --top 25`. Report what changed since yesterday, not the whole list.
-3. `status`. Say the cash available for the next buy.
-4. Commit `data/panel.parquet` so the price history is kept.
+1. `daily` syncs prices (the source updates about 20:05 UTC, once a day), re-ranks, and writes `reports/<date>.md`.
+2. Summarise in a few lines: market direction, new cards in the top 50, notable moves, cash from `status`.
+3. Commit and push `data/history` and `reports`. Never re-download archive days already in `data/history`.
+4. If HTTP 429 appears, stop and try the next day. Do not retry in a loop.
 
 ## A listing arrives (text, screenshot or link text)
 1. Read every card you can see. Write one line per card: `2x Charizard ex 199/165 LP`. The number matters most.

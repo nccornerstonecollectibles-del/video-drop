@@ -2,7 +2,7 @@
 import numpy as np
 import pandas as pd
 
-from .common import CFG, DATA, sale_net
+from .common import CFG, DATA, load_history, sale_net
 from .sync import species
 
 HOLD = 26  # weeks held
@@ -10,7 +10,7 @@ HOLD = 26  # weeks held
 
 def weekly(panel=None):
     """Weekly market and low prices: dates down, (pid, sub) across. Anchored to the newest weekly grid."""
-    p = pd.read_parquet(DATA / "panel.parquet") if panel is None else panel
+    p = load_history() if panel is None else panel
     p = p.assign(day=pd.to_datetime(p.day))
     grid = pd.date_range(end=p.day.max(), start=p.day.min(), freq="7D")
     p = p[p.day.isin(grid)]

@@ -13,7 +13,7 @@ import time
 import pandas as pd
 import requests
 
-from .common import DATA, WATCH
+from .common import DATA, HISTORY, WATCH, save_history
 
 BASE = "https://tcgcsv.com"
 S = requests.Session()
@@ -51,15 +51,11 @@ def product_rows(group, results):
     return out
 
 
-def add_to_panel(day, prices, products):
+def add_to_history(day, prices, products):
     """Append one day of watched-card prices to the history file kept in git."""
     ids = set(products.loc[products.hp.notna() & products.name.map(species).notna(), "pid"])
     new = prices.loc[prices.pid.isin(ids) & prices.mkt.notna(), ["pid", "sub", "low", "mkt"]].assign(day=str(day))
-    f = DATA / "panel.parquet"
-    if f.exists():
-        old = pd.read_parquet(f)
-        new = pd.concat([old[old.day != str(day)], new])
-    new.sort_values(["pid", "sub", "day"]).to_parquet(f, index=False, compression="zstd")
+    save_history(new)
 
 
 def daily():
@@ -81,7 +77,7 @@ def daily():
     X = pd.DataFrame(prices, columns=COLS)
     P.to_parquet(DATA / "products.parquet", index=False)
     X.to_parquet(DATA / "prices.parquet", index=False)
-    add_to_panel(stamp[:10], X, P)
+    add_to_history(stamp[:10], X, P)
     mark.write_text(stamp)
     return f"Synced {len(P):,} products and {len(X):,} prices for {stamp}."
 
@@ -89,8 +85,7 @@ def daily():
 def backfill(days):
     """Fetch missing past days from the archive. Needs `7z`. ~4 MB per day; run rarely."""
     P = pd.read_parquet(DATA / "products.parquet")
-    f = DATA / "panel.parquet"
-    have = set(pd.read_parquet(f, columns=["day"]).day) if f.exists() else set()
+    have = {d for f in HISTORY.glob("*.parquet") for d in pd.read_parquet(f, columns=["day"]).day.unique()}
     for d in sorted(set(map(str, days)) - have):
         with tempfile.TemporaryDirectory() as t:
             r = get(f"/archive/tcgplayer/prices-{d}.ppmd.7z", pause=3)
@@ -99,5 +94,5 @@ def backfill(days):
             rows = []
             for p in Path(t, d, "3").iterdir():
                 rows += price_rows(int(p.name), json.loads((p / "prices").read_text())["results"])
-        add_to_panel(d, pd.DataFrame(rows, columns=COLS), P)
+        add_to_history(d, pd.DataFrame(rows, columns=COLS), P)
         print("added", d, flush=True)

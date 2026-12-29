@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 
 from . import backtest as bt
-from .common import CFG, DATA, sale_net
+from .common import CFG, DATA, load_history, sale_net
 from .sync import species
 
 # liq is a pass/fail screen, not a ranking signal: the busiest cards have tended to rise less.
@@ -63,7 +63,7 @@ def breakeven(price):
 
 def rank(save=True):
     P = pd.read_parquet(DATA / "products.parquet").set_index("pid")
-    panel = pd.read_parquet(DATA / "panel.parquet")
+    panel = load_history()
     mk, lo = bt.weekly(panel)
     s = bt.samples(mk, lo, P["pub"])
     table, ics = bt.ic_table(s, SIGNALS)

@@ -14,6 +14,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(prog="cardscout")
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("sync", help="download today's prices (once a day)")
+    sub.add_parser("daily", help="sync, re-rank, refresh dashboard files and write the trend report")
     p = sub.add_parser("picks", help="rank cards that pass the volume and price screen")
     p.add_argument("--top", type=int, default=25)
     p = sub.add_parser("deal", help="price a listing; card lines come from the arguments or stdin")
@@ -48,6 +49,9 @@ def main(argv=None):
 def run(a):
     if a.cmd == "sync":
         print(sync.daily())
+    elif a.cmd == "daily":
+        from . import trends
+        trends.daily()
     elif a.cmd == "picks":
         from . import score
         print(score.table(score.rank(), a.top))

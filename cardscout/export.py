@@ -37,4 +37,4 @@ def export(top=400):
                        top_beat_fees=wf.top_beat_fees.mean(),
                        top_beat_fees_at_70=wf.top_beat_fees_at_70.mean(), worst_top_median=wf.top_median.min(),
                        breakeven_20=breakeven(20))]).round(4).to_csv(d / "summary.csv", index=False)
-    return d
+    return r
