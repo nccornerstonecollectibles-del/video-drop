@@ -43,15 +43,6 @@ def walk_forward(s, ics):
     return pd.DataFrame(rows)
 
 
-def daily_liquidity(panel):
-    """Share of the last ~90 days on which market price moved. It only moves when copies sell."""
-    p = panel.assign(day=pd.to_datetime(panel.day))
-    p = p[p.day >= p.day.max() - pd.Timedelta(days=90)].sort_values(["pid", "sub", "day"])
-    ch = p.groupby(["pid", "sub"]).mkt.diff()
-    p = p.assign(moved=(ch.abs() > 0).where(ch.notna()))
-    return p.groupby(["pid", "sub"]).moved.agg(lambda x: x.astype(float).mean())
-
-
 def breakeven(price):
     """Rise needed for a card bought at full market price to pay back after selling costs."""
     lo, hi = price, price * 5 + 50
@@ -68,11 +59,10 @@ def rank(save=True):
     s = bt.samples(mk, lo, P["pub"])
     table, ics = bt.ic_table(s, SIGNALS)
     w = weights(ics)
+    mk, lo = bt.weekly(panel, latest=True)
     f = bt.features(mk, lo, len(mk) - 1, P["pub"])
-    f["liq_daily"] = daily_liquidity(panel).reindex(f.index)
     f["low"] = lo.iloc[-1]
-    ok = bt.screen(f)
-    ok = ok[ok.liq_daily >= CFG["screen"]["min_days_traded"]].copy()
+    ok = bt.screen(f).copy()
     pc = DATA / "pricecharting.parquet"
     if pc.exists():
         ok = ok.join(pd.read_parquet(pc).set_index("pid"), on="pid")
@@ -97,7 +87,7 @@ def table(r, top=25, per_pokemon=3):
     out = pd.DataFrame({
         "score": r.score, "card": r.name.str.slice(0, 38), "set": r.set.str.slice(0, 28), "print": r["sub"].str.slice(0, 8),
         "market": r.price.map("${:.2f}".format), "3mo": (np.exp(r.mom13) - 1).map("{:+.0%}".format),
-        "vs high": (np.exp(r.off_high) - 1).map("{:+.0%}".format), "sales signal": r.liq_daily.map("{:.0%}".format),
+        "vs high": (np.exp(r.off_high) - 1).map("{:+.0%}".format), "weeks traded": r.liq.map("{:.0%}".format),
         "pay up to": r.pay_up_to.map("${:.2f}".format)})
     if "yearly_sales" in r:
         out["sold/yr"] = r.yearly_sales

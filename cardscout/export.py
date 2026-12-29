@@ -13,12 +13,12 @@ from .sync import species
 def export(top=400):
     r = rank()
     ev = json.loads((DATA / "evidence.json").read_text())
-    mk, lows = bt.weekly()
+    mk, lows = bt.weekly(latest=True)
     old = mk.iloc[-53]
     r["chg_12m"] = [px / old.get((p, s), np.nan) - 1 for p, s, px in zip(r.pid, r["sub"], r.price)]
     r["chg_3m"] = np.exp(r.mom13) - 1
-    out = r.assign(key=r.pid.astype(str) + "-" + r["sub"], card=r.name, print=r["sub"], market=r.price, days_traded=r.liq_daily)
-    cols = ["key", "pokemon", "card", "set", "num", "print", "rarity", "market", "low", "pay_up_to", "days_traded",
+    out = r.assign(key=r.pid.astype(str) + "-" + r["sub"], card=r.name, print=r["sub"], market=r.price, weeks_traded=r.liq)
+    cols = ["key", "pokemon", "card", "set", "num", "print", "rarity", "market", "low", "pay_up_to", "weeks_traded",
             "chg_3m", "chg_12m", "score", "url"]
     d = DATA / "dash"
     d.mkdir(exist_ok=True)

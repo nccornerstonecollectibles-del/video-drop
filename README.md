@@ -34,8 +34,8 @@ Never paste passwords into a chat or this repo. Keys belong in the environment's
 ## How the ranking works
 
 1. Cards of 25 popular Pokemon, $10 to $75, from sets at least 120 days old.
-2. Volume screen: TCGplayer publishes no sales counts, but its market price is built from sales, so the share of days
-   it moved stands in for volume. A PriceCharting import adds real yearly sales.
+2. Volume screen: TCGplayer publishes no sales counts, but its market price is built from sales, so the share of the
+   last 13 weeks in which it moved stands in for volume. A PriceCharting import adds real yearly sales.
 3. Signals are weighted by how well they ranked after-cost returns over the following 26 weeks, and dropped if the two halves of
    history disagree. `cardscout/backtest.py` holds the test, `data/evidence.json` the latest result.
 

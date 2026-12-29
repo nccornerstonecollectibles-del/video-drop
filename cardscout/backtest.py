@@ -8,17 +8,27 @@ from .sync import species
 HOLD = 26  # weeks held
 
 
-def weekly(panel=None):
-    """Weekly market and low prices: dates down, (pid, sub) across. Anchored to the newest weekly grid."""
+def weekly(panel=None, latest=False):
+    """Monday market and low prices: dates down, (pid, sub) across. Older history only has Mondays.
+
+    With latest=True the last row is the newest day, for ranking today's cards.
+    """
     p = load_history() if panel is None else panel
-    p = p.assign(day=pd.to_datetime(p.day))
-    grid = pd.date_range(end=p.day.max(), start=p.day.min(), freq="7D")
-    p = p[p.day.isin(grid)]
     P = pd.read_parquet(DATA / "products.parquet", columns=["pid", "name", "set"])
     P = P[~P.set.isin(CFG["screen"]["skip_sets"]) & P.name.map(species).notna()]
     p = p[p.pid.isin(P.pid)]
-    mk = p.pivot(index="day", columns=["pid", "sub"], values="mkt").sort_index()
-    return mk, p.pivot(index="day", columns=["pid", "sub"], values="low").sort_index()
+    p = p.assign(day=pd.to_datetime(p.day))
+    first, last = p.day.min(), p.day.max()
+    grid = pd.date_range(first, last, freq="W-MON")
+    out = []
+    for col in ("mkt", "low"):
+        w = p.pivot(index="day", columns=["pid", "sub"], values=col).sort_index()
+        m = w.reindex(grid, method="ffill", tolerance=pd.Timedelta(days=3))  # a missed Monday uses the days before it
+        if latest and last != grid[-1]:
+            keep = m if (last - grid[-1]).days >= 4 else m.iloc[:-1]
+            m = pd.concat([keep, w.iloc[[-1]]])
+        out.append(m)
+    return tuple(out)
 
 
 def features(mk, lo, i, pub):

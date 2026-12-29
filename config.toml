@@ -10,8 +10,7 @@ market = ["Mewtwo","Gyarados","Blastoise","Snorlax","Raichu","Venusaur","Espeon"
 [screen]
 min_price = 10.0         # below this, fees and postage eat the profit
 max_price = 75.0
-min_days_traded = 0.60    # share of days in the last 90 on which TCGplayer market price moved
-min_weeks_traded = 0.75   # same idea by week over the last 13 weeks; used in the backtest too
+min_weeks_traded = 0.90   # share of the last 13 weeks in which TCGplayer market price moved
 min_set_age_days = 120    # new sets usually fall after release
 skip_sets = ["Jumbo Cards", "World Championship Decks", "Miscellaneous Cards & Products", "Blister Exclusives"]
 

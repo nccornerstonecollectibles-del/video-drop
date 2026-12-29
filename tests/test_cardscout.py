@@ -57,3 +57,13 @@ def test_sold_csv(tmp_path):
     f.write_text("Title,Sold price\nPikachu,$10.00\nPikachu,\"$1,020.00\"\nPSA 10 Pikachu,$90\nPikachu lot,$5\n")
     s = imports.sold_summary(f)
     assert s.loc["raw", "count"] == 2 and s.loc["graded", "50%"] == 90
+
+
+def test_weekly_grid_stays_on_mondays(monkeypatch, tmp_path):
+    from cardscout import backtest
+    monkeypatch.setattr(backtest, "DATA", tmp_path)
+    pd.DataFrame([dict(pid=1, name="Pikachu", set="Base")]).to_parquet(tmp_path / "products.parquet")
+    days = ["2026-12-14", "2026-12-21", "2026-12-28", "2026-12-29"]
+    h = pd.DataFrame([dict(pid=1, sub="Normal", low=1.0, mkt=float(i), day=d) for i, d in enumerate(days)])
+    assert list(backtest.weekly(h)[0].iloc[:, 0]) == [0, 1, 2]
+    assert list(backtest.weekly(h, latest=True)[0].iloc[:, 0]) == [0, 1, 3]

@@ -38,14 +38,14 @@
 </section>
 <section class="cd" id="buy-list" data-embeddable>
 <h2>Buy list</h2>
-<p class="mut">“Pay up to” is the most to offer for a Near Mint copy. “Days traded” is the share of the last 90 days on which the market price moved, a stand-in for sales volume.</p>
+<p class="mut">“Pay up to” is the most to offer for a Near Mint copy. “Weeks traded” is the share of the last 13 weeks in which the market price moved, a stand-in for sales volume.</p>
 <div class="ctl">
 <label for="mon">Pokémon<select id="mon" class="dash-select" data-draw="mon" data-source="picks"></select></label>
 <label for="cap">Market price<select id="cap" class="dash-select"><option value="999">Up to $75</option><option value="40">Up to $40</option><option value="20">Up to $20</option><option value="10">Up to $10</option></select></label>
-<label for="ord">Order by<select id="ord" class="dash-select"><option value="score">Score</option><option value="days_traded">Days traded</option><option value="market">Lowest price</option><option value="chg_3m">Three-month change</option></select></label>
+<label for="ord">Order by<select id="ord" class="dash-select"><option value="score">Score</option><option value="weeks_traded">Weeks traded</option><option value="market">Lowest price</option><option value="chg_3m">Three-month change</option></select></label>
 </div>
 <div class="sc"><table data-source="picks" data-row-key="key">
-<thead><tr><th data-field="card">Card</th><th data-field="market">Market</th><th data-field="pay_up_to">Pay up to</th><th data-field="days_traded">Days traded</th><th data-field="chg_3m">3 months</th><th data-field="chg_12m">12 months</th><th data-field="score">Score</th></tr></thead>
+<thead><tr><th data-field="card">Card</th><th data-field="market">Market</th><th data-field="pay_up_to">Pay up to</th><th data-field="weeks_traded">Weeks traded</th><th data-field="chg_3m">3 months</th><th data-field="chg_12m">12 months</th><th data-field="score">Score</th></tr></thead>
 <tbody data-draw="rows"></tbody></table></div>
 <p class="mut">Showing up to 40 cards. Links open TCGplayer.</p>
 </section>
@@ -80,7 +80,7 @@ dash.draw('rows',el=>{const s=dash.data('picks');
  el.replaceChildren(...rows.map(r=>{const tr=document.createElement('tr');tr.dataset.key=r.key;
   const c=tr.insertCell(),a=document.createElement('a'),sm=document.createElement('small');a.textContent=r.card;if(/^https:\/\//.test(r.url)){a.href=r.url;a.target='_blank';a.rel='noopener'}
   sm.textContent=r.set+' · '+r.num+' · '+r.print;c.append(a,sm);
-  for(const[f,fn]of[['market',usd],['pay_up_to',usd],['days_traded',v=>pct(v)],['chg_3m',v=>pct(v,1)],['chg_12m',v=>pct(v,1)],['score',v=>Math.round(+v)]]){const d=tr.insertCell();d.textContent=fn(r[f]);if(f.startsWith('chg')&&r[f]!=='')d.className=+r[f]>=0?'up':'dn'}
+  for(const[f,fn]of[['market',usd],['pay_up_to',usd],['weeks_traded',v=>pct(v)],['chg_3m',v=>pct(v,1)],['chg_12m',v=>pct(v,1)],['score',v=>Math.round(+v)]]){const d=tr.insertCell();d.textContent=fn(r[f]);if(f.startsWith('chg')&&r[f]!=='')d.className=+r[f]>=0?'up':'dn'}
   return tr}));
  if(!rows.length){const c=el.insertRow().insertCell();c.colSpan=7;c.textContent='No cards match these filters.'}});
 const tip=box=>box.append('div').attr('class','tip').style('display','none');

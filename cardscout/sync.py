@@ -82,13 +82,20 @@ def daily():
     return f"Synced {len(P):,} products and {len(X):,} prices for {stamp}."
 
 
+def missing_mondays():
+    """Mondays not saved yet, newest first, back to the start of the archive."""
+    have = {d for f in HISTORY.glob("*.parquet") for d in pd.read_parquet(f, columns=["day"]).day.unique()}
+    days = pd.date_range("2024-02-12", pd.Timestamp.today().normalize() - pd.Timedelta(days=2), freq="W-MON")
+    return [d for d in reversed(days.strftime("%Y-%m-%d").tolist()) if d not in have]
+
+
 def backfill(days):
-    """Fetch missing past days from the archive. Needs `7z`. ~4 MB per day; run rarely."""
+    """Fetch missing past days from the archive. Needs `7z`. ~4 MB each, and the site throttles bulk pulls."""
     P = pd.read_parquet(DATA / "products.parquet")
     have = {d for f in HISTORY.glob("*.parquet") for d in pd.read_parquet(f, columns=["day"]).day.unique()}
-    for d in sorted(set(map(str, days)) - have):
+    for d in sorted(set(map(str, days)) - have, reverse=True):
         with tempfile.TemporaryDirectory() as t:
-            r = get(f"/archive/tcgplayer/prices-{d}.ppmd.7z", pause=3)
+            r = get(f"/archive/tcgplayer/prices-{d}.ppmd.7z", pause=10)
             open(f"{t}/a.7z", "wb").write(r.content)
             subprocess.run(["7z", "x", "-y", f"-o{t}", f"{t}/a.7z", f"{d}/3/*"], check=True, capture_output=True)
             rows = []

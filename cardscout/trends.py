@@ -1,5 +1,6 @@
 """Daily trend report: what moved, what entered or left the buy list, how the market is doing."""
 import datetime as dt
+import subprocess
 
 import pandas as pd
 
@@ -10,9 +11,9 @@ REPORTS = ROOT / "reports"
 
 
 def change(px, days):
-    """Change to the newest day from the closest saved day at or before `days` ago (within 5 days)."""
+    """Change to the newest day from the closest saved day at or before `days` ago (within 7 days)."""
     target = px.index[-1] - pd.Timedelta(days=days)
-    past = px.index[(px.index <= target) & (px.index >= target - pd.Timedelta(days=5))]
+    past = px.index[(px.index <= target) & (px.index >= target - pd.Timedelta(days=7))]
     if not len(past):
         return pd.Series(float("nan"), px.columns)
     c = px.iloc[-1] / px.loc[past[-1]] - 1
@@ -71,6 +72,10 @@ def report(picks, previous):
 def daily():
     from . import export, sync
     print(sync.daily())
+    try:  # fill in older history a little each day, within the site's limits
+        sync.backfill(sync.missing_mondays()[:8])
+    except (SystemExit, OSError, subprocess.SubprocessError) as e:
+        print("Backfill paused:", e)
     last = REPORTS / "top50.txt"
     previous = last.read_text().split() if last.exists() else None
     picks = export.export()
