@@ -45,3 +45,9 @@ tell the user, who decides.
 - PriceCharting paid CSV: `import-pricecharting file.csv` adds real yearly units sold and graded prices.
 - eBay sold results saved as CSV: `sold file.csv` gives the median and range, raw and graded apart.
 - `ebay "charizard 199/165" --max 220` lists live listings once EBAY_CLIENT_ID and EBAY_CLIENT_SECRET are set.
+
+## Refreshing the dashboard ("Pokémon card buy list", slug 9debc2f3-ee67-49ba-b00a-53545f86371b)
+1. `daily` writes `data/dash/{picks,summary,backtest,pokemon}.csv`. Upload all four with the claude-artifacts upload_asset tool.
+2. `python3 dashboard/make_docs.py picks=<url> summary=<url> backtest=<url> pokemon=<url>`
+3. Read the versions of `datasets/<name>` with db_get, then `db_write_files` op set from `data/dash/docs/<name>.json`.
+   Leave `files/index.html` alone unless the page itself changed.
