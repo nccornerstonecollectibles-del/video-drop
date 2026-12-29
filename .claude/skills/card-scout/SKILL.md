@@ -23,6 +23,9 @@ summary with links, and say condition is unchecked. Once eBay keys exist, run `h
 - Use WebSearch (mode extended, `allowed_domains` facebook.com) for "pokemon collection / binder / card lot / vintage" with nearby
   towns: Kannapolis, Concord, Charlotte, Huntersville, Mooresville, Salisbury, Statesville, Gastonia, Monroe, Albemarle.
   Never open, log in to or fetch Facebook pages. Results are undated snapshots: always say a listing may be sold.
+- Before reporting a listing, search its exact title plus town and "sold". Drop it if the result is tagged sold, and record that in
+  the `status` column. Say whether each one is "no sold tag seen" (in the snapshot) or "not checked". Link the item page when the
+  search returns one; otherwise say the link is only the town page.
 - Compare with `reports/local_leads.csv`, report only new or cheaper ones, then add them. Never store seller names.
 - Skip mystery boxes, single sealed packs, anything over the cash limit, and prices such as $1 or $1,234 (placeholders).
 
