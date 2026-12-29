@@ -128,3 +128,12 @@ def test_page_webhook_guards(tmp_path):
     st.handle(ev, lambda *a: sent.append(a), CAT), st.handle(ev, lambda *a: sent.append(a), CAT)
     st.handle({"sender": {"id": "1"}, "message": {"mid": "m2", "is_echo": True}}, lambda *a: sent.append(a), CAT)
     assert len(sent) == 1
+
+
+def test_hunt_needs_the_listing_itself_to_drop(monkeypatch, tmp_path):
+    def rows(pid, lows, mkts):
+        return [dict(pid=pid, sub="Holofoil", low=a, mkt=b, day=f"2026-12-{i + 1:02d}") for i, (a, b) in enumerate(zip(lows, mkts))]
+    h = pd.DataFrame(rows(1, [40] * 10, [40] * 9 + [90]) + rows(2, [40] * 9 + [20], [42] * 10))
+    pd.DataFrame([dict(pid=p, name="Eevee", set="X", num="1/2", url="u") for p in (1, 2)]).to_parquet(tmp_path / "products.parquet")
+    monkeypatch.setattr(hunt, "load_history", lambda: h.copy()), monkeypatch.setattr(hunt, "DATA", tmp_path)
+    assert list(hunt.tcgplayer()[0].pid) == [2]

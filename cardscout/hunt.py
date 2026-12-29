@@ -21,12 +21,15 @@ def tcgplayer():
     days = sorted(h.day.unique())
     h["ratio"] = h.low / h.mkt
     now = h[h.day == days[-1]].set_index(["pid", "sub"])
-    usual = h[h.day.isin(days[-14:-1])].groupby(["pid", "sub"]).ratio.median().rename("usual")
+    g = h[h.day.isin(days[-14:-1])].groupby(["pid", "sub"])
+    recent = g.agg(usual=("ratio", "median"), was_low=("low", "median"), was_mkt=("mkt", "median"))
     P = pd.read_parquet(DATA / "products.parquet").set_index("pid")[["name", "set", "num", "url"]]
-    d = now.join(usual).reset_index().join(P, on="pid")
+    d = now.join(recent).reset_index().join(P, on="pid")
+    d["mkt"] = d[["mkt", "was_mkt"]].min(axis=1)  # one odd sale can double the market price overnight
+    d["ratio"] = d.low / d.mkt
     c = CFG["deal"]
     d = d[d.mkt.ge(CFG["screen"]["min_price"]) & d.mkt.le(CFG["bankroll"]["start"]) & d.num.notna() & d.name.map(species).notna()
-          & ~d.set.isin(CFG["screen"]["skip_sets"]) & d.ratio.le(c["max_pct"]) & d.ratio.le(d.usual * 0.88) & d.usual.ge(0.70)]
+          & ~d.set.isin(CFG["screen"]["skip_sets"]) & d.ratio.le(c["max_pct"]) & d.ratio.le(d.usual * 0.88) & d.low.le(d.was_low * 0.88) & d.usual.ge(0.70)]
     d = d.assign(profit=sale_net(d.mkt) - d.low - 1.5)  # about $1.50 postage on a small order
     return d[d.profit >= c["min_net_profit"]].sort_values("ratio"), days[-1]
 
