@@ -21,7 +21,7 @@ Settings (Pokemon, price range, offer percentages, fees, bankroll) are in `confi
 | Source | How it connects | What you do | Cost |
 |---|---|---|---|
 | TCGplayer | Prices for every card through tcgcsv.com, a public daily copy of its API | Nothing, working now. TCGplayer's terms ban collecting from its own site | Free |
-| eBay live listings | Official Browse API (`ebay` command) | Make a free developer account and create production keys | Free |
+| eBay live listings | Official Browse API (`hunt`, `ebay` commands) | Join eBay Partner Network and apply for production access. eBay says approval is not guaranteed | Free |
 | eBay sold prices | Product Research in Seller Hub, about 3 years of history | Look up a card, save the rows as CSV, run `sold file.csv` | Free with Seller Hub |
 | Facebook Marketplace | Saved-search alerts, then paste text or a screenshot to the agent | Turn on alerts for "pokemon cards" and similar | Free |
 
