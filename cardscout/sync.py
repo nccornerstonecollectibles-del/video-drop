@@ -32,6 +32,7 @@ def get(path, pause=0.25):
 
 def species(name):
     """First watched Pokemon named on the card, or None. 'Mew' does not match 'Mewtwo'."""
+    name = re.split(r" - |\(|\[", name)[0]  # drop notes such as '(Detective Pikachu Stamp)'
     hits = [(m.start(), w) for w in WATCH if (m := re.search(rf"\b{re.escape(w)}\b", name, re.I))]
     return min(hits)[1] if hits else None
 

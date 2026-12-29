@@ -32,6 +32,7 @@
 </header>
 <section class="kp" id="key-numbers">
 <div><b data-draw="fees" data-source="summary" data-field="top_beat_fees">—</b>of top-ranked cards rose enough in six months to cover selling costs when bought at full market price</div>
+<div><b data-draw="f70" data-source="summary" data-field="top_beat_fees_at_70">—</b>of the same cards covered selling costs when bought at 70% of market price</div>
 <div><b data-draw="worst" data-source="summary" data-field="worst_top_median">—</b>typical change of the top-ranked cards in the worst test period</div>
 <div><b data-draw="be" data-source="summary" data-field="breakeven_20">—</b>rise a $20 card needs to break even if you pay full market price</div>
 </section>
@@ -56,7 +57,7 @@
 </section>
 <section class="cd" id="by-pokemon" data-embeddable>
 <h2>Which Pokémon have risen most?</h2>
-<p class="mut">Typical 12-month change of cards that pass the checks today, with at least five such cards.</p>
+<p class="mut">Typical 12-month change of cards that passed the checks a year ago, where at least five did.</p>
 <div class="ch" data-draw="pk" data-source="pokemon"></div>
 </section>
 </div>
@@ -66,7 +67,7 @@
 const pct=(v,s)=>v===''||v==null?'—':(s&&+v>0?'+':'')+Math.round(+v*100)+'%',usd=v=>'$'+(+v).toFixed(2);
 const one=(name,field,f)=>dash.draw(name,el=>{const s=dash.data('summary');el.textContent=s.status==='ok'&&s.data[0]?f(s.data[0][field]):'—'});
 one('n','passed',v=>(+v).toLocaleString('en-US'));one('top','top_median',v=>pct(v,1));one('all','all_median',v=>pct(v,1));
-one('fees','top_beat_fees',v=>pct(v));one('worst','worst_top_median',v=>pct(v,1));one('be','breakeven_20',v=>pct(v,1));
+one('fees','top_beat_fees',v=>pct(v));one('f70','top_beat_fees_at_70',v=>pct(v));one('worst','worst_top_median',v=>pct(v,1));one('be','breakeven_20',v=>pct(v,1));
 one('asof','as_of',v=>d3.utcFormat('%B %-d, %Y')(new Date(v)));
 const val=id=>{const e=document.getElementById(id);return e?e.value:''};
 dash.draw('mon',el=>{const s=dash.data('picks'),old=el.value;const names=s.status==='ok'?[...new Set(s.data.map(r=>r.pokemon))].sort():[];
@@ -100,6 +101,6 @@ dash.draw('pk',el=>{const s=dash.data('pokemon');el.replaceChildren();if(s.statu
  D.forEach((r,i)=>{const q=g.append('g').attr('transform',`translate(0,${i*h})`);q.append('rect').attr('width',W).attr('height',h).style('fill','transparent');q.append('text').attr('x',l-8).attr('y',15).attr('text-anchor','end').text(r.n);
   q.append('rect').attr('x',Math.min(x(0),x(r.v))).attr('y',3).attr('width',Math.abs(x(r.v)-x(0))).attr('height',h-7).attr('rx',2).style('fill',dash.colors[0]);
   q.append('text').attr('x',x(r.v)+(r.v<0?-5:5)).attr('y',15).attr('text-anchor',r.v<0?'end':'start').text(pct(r.v,1));
-  q.on('pointermove',e=>{const[px,py]=d3.pointer(e,el);t.text(`${r.n}: ${r.c} cards pass, typical price ${usd(r.p)}`);place(t,px,py,W)}).on('pointerleave',()=>t.style('display','none'))})});
+  q.on('pointermove',e=>{const[px,py]=d3.pointer(e,el);t.text(`${r.n}: ${r.c} cards, typical price a year ago ${usd(r.p)}`);place(t,px,py,W)}).on('pointerleave',()=>t.style('display','none'))})});
 }
 </script>

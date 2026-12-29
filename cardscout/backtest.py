@@ -2,7 +2,8 @@
 import numpy as np
 import pandas as pd
 
-from .common import CFG, DATA
+from .common import CFG, DATA, sale_net
+from .sync import species
 
 HOLD = 26  # weeks held
 
@@ -13,6 +14,9 @@ def weekly(panel=None):
     p = p.assign(day=pd.to_datetime(p.day))
     grid = pd.date_range(end=p.day.max(), start=p.day.min(), freq="7D")
     p = p[p.day.isin(grid)]
+    P = pd.read_parquet(DATA / "products.parquet", columns=["pid", "name", "set"])
+    P = P[~P.set.isin(CFG["screen"]["skip_sets"]) & P.name.map(species).notna()]
+    p = p[p.pid.isin(P.pid)]
     mk = p.pivot(index="day", columns=["pid", "sub"], values="mkt").sort_index()
     return mk, p.pivot(index="day", columns=["pid", "sub"], values="low").sort_index()
 
@@ -34,7 +38,7 @@ def features(mk, lo, i, pub):
 
 def screen(f):
     s = CFG["screen"]
-    return f[f.price.between(s["min_price"], s["max_price"]) & (f.liq >= s["min_liquidity"])
+    return f[f.price.between(s["min_price"], s["max_price"]) & (f.liq >= s["min_weeks_traded"])
              & (f.age_days >= s["min_set_age_days"])].dropna(subset=["mom26"])
 
 
@@ -43,14 +47,15 @@ def samples(mk, lo, pub, step=4):
     for i in range(26, len(mk) - HOLD, step):
         f = screen(features(mk, lo, i, pub))
         f["fwd"] = mk.iloc[i + HOLD] / mk.iloc[i] - 1
+        f["net"] = sale_net(f.price * (1 + f.fwd)) / f.price - 1  # bought at market, sold after fees and postage
         f["date"] = mk.index[i]
         out.append(f.dropna(subset=["fwd"]))
     return pd.concat(out)
 
 
 def ic_table(s, cols):
-    """Rank correlation of each signal with the next 26 weeks, per start date."""
-    r = pd.DataFrame({c: s.groupby("date").apply(lambda g: g[c].corr(g.fwd, method="spearman"), include_groups=False)
+    """Rank correlation of each signal with the after-cost return over the next 26 weeks, per start date."""
+    r = pd.DataFrame({c: s.groupby("date").apply(lambda g: g[c].corr(g.net, method="spearman"), include_groups=False)
                       for c in cols})
     half = len(r) // 2
     return pd.DataFrame({"mean": r.mean(), "first_half": r.iloc[:half].mean(), "second_half": r.iloc[half:].mean(),

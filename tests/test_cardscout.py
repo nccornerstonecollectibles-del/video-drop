@@ -15,6 +15,7 @@ def test_species():
     assert sync.species("Mewtwo ex") == "Mewtwo"
     assert sync.species("Dark Charizard") == "Charizard"
     assert sync.species("Potion") is None
+    assert sync.species("Snubbull - SM200 (Detective Pikachu Stamp)") is None
 
 
 def test_buy_limits_and_leading_zero():

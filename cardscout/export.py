@@ -7,12 +7,13 @@ import pandas as pd
 from . import backtest as bt
 from .common import DATA
 from .score import breakeven, rank
+from .sync import species
 
 
 def export(top=400):
     r = rank()
     ev = json.loads((DATA / "evidence.json").read_text())
-    mk, _ = bt.weekly()
+    mk, lows = bt.weekly()
     old = mk.iloc[-53]
     r["chg_12m"] = [px / old.get((p, s), np.nan) - 1 for p, s, px in zip(r.pid, r["sub"], r.price)]
     r["chg_3m"] = np.exp(r.mom13) - 1
@@ -24,10 +25,16 @@ def export(top=400):
     out[cols].head(top).round(4).to_csv(d / "picks.csv", index=False)
     wf = pd.DataFrame(ev["walk_forward"])
     wf.to_csv(d / "backtest.csv", index=False)
-    g = r.dropna(subset=["chg_12m"]).groupby("pokemon").agg(
-        chg_12m=("chg_12m", "median"), cards=("pid", "size"), median_price=("price", "median")).reset_index()
+    # Cards chosen by how they looked a year ago; choosing by today's price would favour past winners.
+    P = pd.read_parquet(DATA / "products.parquet").set_index("pid")
+    then = bt.screen(bt.features(mk, lows, len(mk) - 53, P["pub"]))
+    then["chg_12m"] = mk.iloc[-1] / then.price - 1
+    then["pokemon"] = then.index.get_level_values(0).map(P.name).map(species)
+    g = then.dropna(subset=["chg_12m"]).groupby("pokemon").agg(
+        chg_12m=("chg_12m", "median"), cards=("chg_12m", "size"), median_price=("price", "median")).reset_index()
     g[g.cards >= 5].round(4).to_csv(d / "pokemon.csv", index=False)
     pd.DataFrame([dict(as_of=ev["as_of"], passed=len(r), top_median=wf.top_median.mean(), all_median=wf.all_median.mean(),
-                       top_beat_fees=wf.top_beat_fees.mean(), worst_top_median=wf.top_median.min(),
+                       top_beat_fees=wf.top_beat_fees.mean(),
+                       top_beat_fees_at_70=wf.top_beat_fees_at_70.mean(), worst_top_median=wf.top_median.min(),
                        breakeven_20=breakeven(20))]).round(4).to_csv(d / "summary.csv", index=False)
     return d

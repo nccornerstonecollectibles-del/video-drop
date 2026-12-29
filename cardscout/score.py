@@ -28,7 +28,7 @@ def walk_forward(s, ics):
     rows = []
     for d in ics.index:
         known = ics[ics.index <= d - pd.Timedelta(weeks=bt.HOLD)]
-        if len(known) < 4:
+        if len(known) < 3:
             continue
         w = weights(known)
         if not w.any():
@@ -37,7 +37,9 @@ def walk_forward(s, ics):
         top = g[combine(g, w).rank(pct=True) > 0.8]
         rows.append(dict(date=str(d.date()), cards=len(g), top_median=top.fwd.median(), all_median=g.fwd.median(),
                          top_rose=(top.fwd > 0).mean(), all_rose=(g.fwd > 0).mean(),
-                         top_beat_fees=(top.apply(lambda r: sale_net(r.price * (1 + r.fwd)) > r.price, axis=1)).mean()))
+                         top_beat_fees=(top.net > 0).mean(), top_beat_fees_at_70=(top.net + 1 > CFG["deal"]["target_pct"]).mean(),
+                         all_beat_fees=(g.net > 0).mean(),
+                         top_net=top.net.median(), all_net=g.net.median()))
     return pd.DataFrame(rows)
 
 
@@ -70,7 +72,7 @@ def rank(save=True):
     f["liq_daily"] = daily_liquidity(panel).reindex(f.index)
     f["low"] = lo.iloc[-1]
     ok = bt.screen(f)
-    ok = ok[ok.liq_daily >= CFG["screen"]["min_liquidity"]].copy()
+    ok = ok[ok.liq_daily >= CFG["screen"]["min_days_traded"]].copy()
     pc = DATA / "pricecharting.parquet"
     if pc.exists():
         ok = ok.join(pd.read_parquet(pc).set_index("pid"), on="pid")
