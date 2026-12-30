@@ -2,7 +2,7 @@
 
 | Asked for | State | What unblocks it |
 |---|---|---|
-| Scan Facebook Marketplace 24/7 | Not possible directly: Facebook bans automated collection | Marketplace alert emails read through a Gmail connector, if Facebook sends them for this account; else pasted listings |
+| Scan Facebook Marketplace 24/7 | Not possible directly: Facebook bans automated collection | Alert emails are not offered on this account (checked 2026-12-30). The user gets app alerts and sends screenshots |
 | Negotiate with sellers automatically | Every message is written for the user; they send it | No hidden bots. Possible: a Facebook Page where sellers message first, answered through Meta's official tools |
 | Real sales counts and graded prices | PriceCharting ruled out by the user | eBay Product Research rows, card by card |
 | eBay sold prices, charted | Summary command built, no data yet; no chart | Rows from Product Research in Seller Hub |
