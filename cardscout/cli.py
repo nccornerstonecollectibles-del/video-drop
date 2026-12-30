@@ -47,6 +47,8 @@ def main(argv=None):
     p.add_argument("--top", type=int, default=60, help="ranked cards to search on eBay")
     p = sub.add_parser("alert", help="say what happened with a bargain alert")
     p.add_argument("id", type=int), p.add_argument("result", choices=["bought", "worn", "gone", "passed"]), p.add_argument("--note", default="")
+    p = sub.add_parser("leads", help="sort forwarded Marketplace alerts; one alert per line on stdin or in files")
+    p.add_argument("files", nargs="*")
     sub.add_parser("packs", help="pack price, singles value and average return for every set")
     sub.add_parser("page", help="run the Facebook Page reply agent (needs a public host)")
     a = ap.parse_args(argv)
@@ -105,6 +107,10 @@ def run(a):
         from . import alerts
         alerts.result(a.id, a.result, a.note)
         print("Recorded.")
+    elif a.cmd == "leads":
+        from . import leads
+        text = "\n".join(open(f, encoding="utf-8").read() for f in a.files) if a.files else sys.stdin.read()
+        print(leads.render(leads.triage(text.splitlines())))
     elif a.cmd == "packs":
         from . import packs
         print("\n".join(packs.lines(packs.today())))

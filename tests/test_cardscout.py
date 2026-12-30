@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from cardscout import deals, hunt, alerts, imports, liquidity, packs, page, score, sync
+from cardscout import deals, hunt, alerts, imports, leads, liquidity, packs, page, score, sync
 from cardscout.common import sale_net
 from cardscout.ledger import Ledger
 
@@ -216,3 +216,27 @@ def test_history_keeps_every_card_worth_selling(monkeypatch, tmp_path):
     sync.add_to_history("2026-01-01", day(50.0, 0.1), P)
     sync.add_to_history("2026-01-02", day(3.0, 0.1), P)  # once tracked, a card stays tracked after it falls
     assert common.load_history()[["pid", "day"]].values.tolist() == [[1, "2026-01-01"], [1, "2026-01-02"]]
+
+
+@pytest.mark.parametrize("text,call", [
+    ("Marketplace: New listing matches your search: Pokemon card collection · $200 · Kannapolis, NC", "LOOK"),
+    ("$250 Vintage Pokemon binder in Concord, NC https://www.facebook.com/marketplace/item/123456/", "LOOK"),
+    ("Pokémon cards bulk lot $1,234 Charlotte", "MAYBE"),
+    ("New listings match your search", "MAYBE"),
+    ("Pokemon binder collection $200 Conway, SC", "MAYBE"),
+    ("Pokemon binder collection $200 Dallas, TX", "SKIP"),
+    ("Pokemon mystery box lot $150 Concord, NC", "SKIP"),
+    ("Pokemon collection $900 Concord, NC", "SKIP"),
+    ("Leather couch $200 Concord, NC", "SKIP"),
+    ("Pokemon collection SOLD $200 Concord, NC", "SKIP"),
+])
+def test_lead_calls(text, call):
+    assert leads.judge(leads.read(text))[0] == call
+
+
+def test_leads_repeat_only_on_a_price_cut(tmp_path):
+    log = tmp_path / "l.csv"
+    line = "Pokemon card collection ${} Kannapolis, NC"
+    assert [x["title"] for x in leads.triage([line.format(250)], log)] == ["Pokemon card collection"]
+    assert leads.triage([line.format(250)], log) == []
+    assert leads.triage([line.format(200)], log)[0]["why"] == "price cut from $250"
