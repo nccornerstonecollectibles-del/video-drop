@@ -66,20 +66,20 @@ def report(picks, previous):
         g = band[band.era == e]
         o.append(f"| {e} | {len(g)} | {pct(g.d7.median())} | {pct(g.d30.median())} | {pct(g.d90.median())} | {(flips.era == e).sum()} | {(picks.era == e).sum()} |")
     o += ["", "## Flip now", "Fast sellers first. At or under the pay-up-to price, each clears the minimum profit at today's market price.", ""]
-    o += [f"- [{r['name']}]({r.url}), {r.set}: market ${r.price:.2f}, pay up to ${r.pay_up_to:.2f} for about ${r.profit:.2f} profit, "
+    o += [f"- [{r['name']}]({r.url}), {r.set}, {r['sub']}: market ${r.price:.2f}, pay up to ${r.pay_up_to:.2f} for about ${r.profit:.2f} profit, "
           f"{liquidity.words(r.days_per_sale)}" for _, r in flips.head(15).iterrows()]
     seen, fkeys = REPORTS / "flips.txt", flips.pid.astype(str) + "-" + flips["sub"]
     if seen.exists():
         new = flips[~fkeys.isin(seen.read_text().split("\n"))]
         o += ["", f"## New to flip now ({len(new)})", ""]
-        o += [f"- [{r['name']}]({r.url}), {r.set}: market ${r.price:.2f}, pay up to ${r.pay_up_to:.2f} for about ${r.profit:.2f} profit" for _, r in new.head(10).iterrows()]
+        o += [f"- [{r['name']}]({r.url}), {r.set}, {r['sub']}: market ${r.price:.2f}, pay up to ${r.pay_up_to:.2f} for about ${r.profit:.2f} profit" for _, r in new.head(10).iterrows()]
     for e in ("vintage", "mid", "modern"):
-        o += ["", f"## Top {e} cards to hold", ""] + [f"- [{r['name']}]({r.url}), {r.set}: market ${r.price:.2f}, pay up to ${r.pay_up_to:.2f}, {liquidity.words(r.days_per_sale)}"
+        o += ["", f"## Top {e} cards to hold", ""] + [f"- [{r['name']}]({r.url}), {r.set}, {r['sub']}: market ${r.price:.2f}, pay up to ${r.pay_up_to:.2f}, {liquidity.words(r.days_per_sale)}"
                                               for _, r in picks[picks.era == e].head(5).iterrows()]
     if previous is not None:
         new, gone = top[~top.key.isin(previous)], len(set(previous) - set(top.key))
         o += ["", f"## New in the top 50 to hold ({len(new)} in, {gone} out)", ""]
-        o += [f"- [{r['name']}]({r.url}), {r.set}: market ${r.price:.2f}, pay up to ${r.pay_up_to:.2f}" for _, r in new.head(15).iterrows()]
+        o += [f"- [{r['name']}]({r.url}), {r.set}, {r['sub']}: market ${r.price:.2f}, pay up to ${r.pay_up_to:.2f}" for _, r in new.head(15).iterrows()]
     from . import alerts
     from .hunt import tcg_lines
     past = alerts.daily()
