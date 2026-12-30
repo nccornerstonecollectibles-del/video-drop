@@ -5,7 +5,7 @@ import subprocess
 import pandas as pd
 
 from .common import CFG, DATA, ROOT, load_history
-from . import packs
+from . import liquidity, packs
 from .sync import sealed, species
 
 REPORTS = ROOT / "reports"
@@ -35,6 +35,12 @@ def snapshot():
     return d[d.num.notna() & d.pokemon.notna() & ~d.set.isin(CFG["screen"]["skip_sets"])], boxes, px.index[-1].date()
 
 
+def band():
+    """Watched cards worth enough to sell, with their changes."""
+    d = snapshot()[0]
+    return d[d.price >= CFG["screen"]["min_price"]]
+
+
 def pct(v):
     return "n/a" if pd.isna(v) else f"{v:+.0%}"
 
@@ -47,27 +53,33 @@ def report(picks, previous):
     """Write reports/<date>.md. `previous` is yesterday's top list of card keys, or None."""
     d, boxes, day = snapshot()
     s = CFG["screen"]
-    band = d[d.price.between(s["min_price"], s["max_price"])]
+    band = d[d.price >= s["min_price"]]
+    flips, picks = picks[picks["list"] == "flip"], picks[picks["list"] == "hold"].copy()
     keys = picks.pid.astype(str) + "-" + picks["sub"]
     top = picks.assign(key=keys).head(50)
-    o = [f"# Card market, {day}", "", f"{len(picks)} cards pass the screen. Typical change of watched cards priced "
-         f"${s['min_price']:.0f} to ${s['max_price']:.0f}: {pct(band.d7.median())} in 7 days, {pct(band.d30.median())} in 30, "
+    o = [f"# Card market, {day}", "", f"{len(flips)} cards to flip now, {len(picks)} to buy and hold. Typical change of watched cards worth "
+         f"${s['min_price']:.0f} or more: {pct(band.d7.median())} in 7 days, {pct(band.d30.median())} in 30, "
          f"{pct(band.d90.median())} in 90."]
     band = band.assign(era=band["pub"].map(packs.era))
-    o += ["", "## By era", "", "| Era | Cards | 7 days | 30 days | 90 days | On the buy list |", "|---|---|---|---|---|---|"]
+    o += ["", "## By era", "", "| Era | Cards | 7 days | 30 days | 90 days | Flip | Hold |", "|---|---|---|---|---|---|---|"]
     for e in ("vintage", "mid", "modern"):
         g = band[band.era == e]
-        o.append(f"| {e} | {len(g)} | {pct(g.d7.median())} | {pct(g.d30.median())} | {pct(g.d90.median())} | {(picks.era == e).sum()} |")
+        o.append(f"| {e} | {len(g)} | {pct(g.d7.median())} | {pct(g.d30.median())} | {pct(g.d90.median())} | {(flips.era == e).sum()} | {(picks.era == e).sum()} |")
+    o += ["", "## Flip now", "Fast sellers first. At or under the pay-up-to price, each clears the minimum profit at today's market price.", ""]
+    o += [f"- [{r['name']}]({r.url}), {r.set}: market ${r.price:.2f}, pay up to ${r.pay_up_to:.2f} for about ${r.profit:.2f} profit, "
+          f"{liquidity.words(r.days_per_sale)}" for _, r in flips.head(15).iterrows()]
     for e in ("vintage", "mid", "modern"):
-        o += ["", f"## Top {e} cards", ""] + [f"- [{r['name']}]({r.url}), {r.set}: market ${r.price:.2f}, pay up to ${r.pay_up_to:.2f}, sells about every {r.days_per_sale:.0f} days"
+        o += ["", f"## Top {e} cards to hold", ""] + [f"- [{r['name']}]({r.url}), {r.set}: market ${r.price:.2f}, pay up to ${r.pay_up_to:.2f}, {liquidity.words(r.days_per_sale)}"
                                               for _, r in picks[picks.era == e].head(5).iterrows()]
     if previous is not None:
         new, gone = top[~top.key.isin(previous)], len(set(previous) - set(top.key))
-        o += ["", f"## New in the top 50 ({len(new)} in, {gone} out)", ""]
+        o += ["", f"## New in the top 50 to hold ({len(new)} in, {gone} out)", ""]
         o += [f"- [{r['name']}]({r.url}), {r.set}: market ${r.price:.2f}, pay up to ${r.pay_up_to:.2f}" for _, r in new.head(15).iterrows()]
+    from . import alerts
     from .hunt import tcg_lines
+    past = alerts.daily()
     o += ["", "## Possible bargains on TCGplayer", "Cheapest listing just fell well below that card's usual level. Check the condition first.", ""]
-    o += tcg_lines()[0]
+    o += tcg_lines()[0] + alerts.lines(past)
     head = ["", "| Card | Set | Market | Change |", "|---|---|---|---|"]
     o += ["", "## Biggest 7-day rises"] + head + rows(band.nlargest(10, "d7"), "d7")
     o += ["", "## Biggest 7-day falls"] + head + rows(band.nsmallest(10, "d7"), "d7")

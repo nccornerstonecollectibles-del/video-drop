@@ -1,7 +1,8 @@
 import pandas as pd
 import pytest
 
-from cardscout import deals, hunt, imports, liquidity, packs, page, sync
+from cardscout import deals, hunt, alerts, imports, liquidity, packs, page, score, sync
+from cardscout.common import sale_net
 from cardscout.ledger import Ledger
 
 CAT = pd.DataFrame([
@@ -133,7 +134,7 @@ def test_page_webhook_guards(tmp_path):
 def test_hunt_needs_the_listing_itself_to_drop(monkeypatch, tmp_path):
     def rows(pid, lows, mkts):
         return [dict(pid=pid, sub="Holofoil", low=a, mkt=b, day=f"2026-12-{i + 1:02d}") for i, (a, b) in enumerate(zip(lows, mkts))]
-    h = pd.DataFrame(rows(1, [40] * 10, [40] * 9 + [90]) + rows(2, [40] * 9 + [20], [42] * 10))
+    h = pd.DataFrame(rows(1, [40] * 10, [40] * 9 + [90]) + rows(2, [40] * 9 + [20], [42 + i / 10 for i in range(10)]))
     pd.DataFrame([dict(pid=p, name="Eevee", set="X", num="1/2", url="u") for p in (1, 2)]).to_parquet(tmp_path / "products.parquet")
     monkeypatch.setattr(hunt, "load_history", lambda: h.copy()), monkeypatch.setattr(hunt, "DATA", tmp_path)
     assert list(hunt.tcgplayer()[0].pid) == [2]
@@ -181,3 +182,26 @@ def test_days_to_sell(tmp_path):
     assert L.days_to_sell()[0]["days"] > 0
     with pytest.raises(ValueError):
         L.listed(99)
+
+
+def test_flips_clear_the_minimum_profit(monkeypatch):
+    f = pd.DataFrame(dict(price=[20.0, 60.0, 100.0, 100.0], age_days=500, mom4=[0, 0, 0, -0.5]), index=pd.MultiIndex.from_product([[1, 2, 3, 4], ["N"]], names=["pid", "sub"]))
+    monkeypatch.setattr(liquidity, "add", lambda d, h=None: d.assign(speed="fast"))
+    r = score.flips(f)
+    assert r.index.get_level_values("pid").tolist() == [3, 2]  # $20 cannot pay for its postage; the falling card is out
+    assert (r.profit >= 5 - 1e-9).all() and (r.pay_up_to <= r.price * 0.75).all()
+    up = score.rise_needed(30.0, 19.0)
+    assert sale_net(30 * (1 + up)) - 19 >= 5 > sale_net(30 * (1 + up) * 0.99) - 19
+
+
+def test_alerts_follow_up(monkeypatch, tmp_path):
+    monkeypatch.setattr(alerts, "LOG", tmp_path / "a.csv")
+    found = pd.DataFrame([dict(pid=1, sub="N", name="Eevee", low=50.0, mkt=100.0)])
+    assert alerts.record(found, "2026-01-01") == 1 and alerts.record(found, "2026-01-05") == 0
+    h = _days([100.0] * 3 + [110.0] * 32, [50, 50, 90] + [100] * 32)
+    r = alerts.update(h).iloc[0]
+    assert r.gone_after == 2 and r.mkt_30d == 110 and r.profit_30d == pytest.approx(sale_net(110) - 51.5, abs=0.01)
+    alerts.result(1, "worn", "crease")
+    assert alerts.load().result[0] == "worn"
+    with pytest.raises(ValueError):
+        alerts.result(9, "worn")

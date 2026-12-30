@@ -18,6 +18,16 @@ Run commands from the repo root as `python3 -m cardscout <command>`. First use i
 The user wants deals brought to them, not to search. `hunt` runs in the daily report. Put its best leads first in the daily
 summary with links, and say condition is unchecked. Once eBay keys exist, run `hunt` in the daily routine too.
 
+## Flip now and hold
+- `picks --flip` lists cards that clear the minimum profit at today's price when bought at or under "pay up to". Lead with these.
+  `picks` lists cards to hold: they need a rise first, so say how much. Never call a hold card a flip.
+- Lots beat single cards at this bankroll. Prefer them when both are on offer.
+
+## Following up on alerts
+- Each bargain alert is kept in `data/history/alerts.csv` with an id. `daily` fills in when the cheap copy went and its worth after 30 days.
+- When the user says what they found, run `alert <id> bought|worn|gone|passed --note "..."`. Ask only about alerts they acted on.
+- Entries dated 2026-12-19 to 2026-12-28 were rebuilt from saved prices, not sent as alerts at the time.
+
 ## Liquidity
 - `days_per_sale` is an estimate from daily prices (method in `cardscout/liquidity.py`), not from real listing and sale dates.
   Say "about" and never call them posted-versus-sold data. Slow cards stay off the buy list and lower the ceiling in `deal`.

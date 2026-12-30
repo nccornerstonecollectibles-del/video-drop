@@ -11,13 +11,15 @@ SKIP = re.compile(r"\b(lots?|bundle|proxy|custom|digital|choose|pick|repack|jumb
                   r"italian|spanish|portuguese|read|metal|sticker|code|playmat|sleeves?)\b", re.I)
 
 
-def tcgplayer():
+def tcgplayer(day=None):
     """Cards whose cheapest TCGplayer listing just fell well below that card's own usual gap.
 
     A low price alone means little: old cards always have a worn copy for sale, so only cards whose cheapest copy normally
     sits at 70% of market or more count. The file does not say the condition.
     """
     h = load_history()
+    if day:  # replay an earlier day with only what was known then
+        h = h[h.day <= day].copy()
     days = sorted(h.day.unique())
     h["ratio"] = h.low / h.mkt
     now = h[h.day == days[-1]].set_index(["pid", "sub"])
@@ -28,9 +30,9 @@ def tcgplayer():
     d["mkt"] = d[["mkt", "was_mkt"]].min(axis=1)  # one odd sale can double the market price overnight
     d["ratio"] = d.low / d.mkt
     c = CFG["deal"]
-    d = d[d.mkt.ge(CFG["screen"]["min_price"]) & d.mkt.le(CFG["bankroll"]["start"]) & d.num.notna() & d.name.map(species).notna()
+    d = d[d.mkt.ge(CFG["screen"]["min_price"]) & d.num.notna() & d.name.map(species).notna()
           & ~d.set.isin(CFG["screen"]["skip_sets"]) & d.ratio.le(c["max_pct"]) & d.ratio.le(d.usual * 0.88) & d.low.le(d.was_low * 0.88) & d.usual.ge(0.70)]
-    d = liquidity.add(d)
+    d = liquidity.add(d, h)
     d = d[d.speed != "slow"]
     d = d.assign(profit=sale_net(d.mkt) - d.low - 1.5)  # about $1.50 postage on a small order
     return d[d.profit >= c["min_net_profit"]].sort_values("ratio"), days[-1]
@@ -71,7 +73,11 @@ def ebay(top=60, search=None):
 
 
 def tcg_lines(limit=10):
+    from . import alerts
     d, day = tcgplayer()
+    a = alerts.load()
+    ids = {(r.pid, r.sub): r.id for r in a.itertuples()}
     o = [f"- [{r.name}]({r.url}), {r.set}, {r.sub}: lowest ${r.low:.2f} against ${r.mkt:.2f} market ({r.ratio:.0%}; usually {r.usual:.0%}). "
-         f"About ${r.profit:.0f} profit if Near Mint. Sells about every {r.days_per_sale:.0f} days" for r in d.head(limit).itertuples(index=False)]
+         f"About ${r.profit:.0f} profit if Near Mint, {liquidity.words(r.days_per_sale)}"
+         + (f" (alert {ids[r.pid, r.sub]})" if (r.pid, r.sub) in ids else "") for r in d.head(limit).itertuples(index=False)]
     return o or ["- None today."], day

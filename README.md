@@ -49,9 +49,14 @@ Cards and sets are split into vintage, mid era and modern by release date (cut-o
 cheapest pack price, the value of one of every card, and the average return from opening a pack. Returns use measured pull rates in
 `pull_rates.toml`, treat cards of one rarity as equally likely, and ignore cards under $1. `data/history/sets.csv` keeps the daily figures.
 
+## Flip now and hold
+
+A flip clears the minimum profit in `[deal]` after fees and postage at today's price, so most are worth $50 or more (`[flip]` in `config.toml`).
+Everything else is a hold: `rise_needed` is the price gain it needs first. Bargain alerts are followed up in `data/history/alerts.csv`.
+
 ## How the ranking works
 
-1. Cards of 25 popular Pokemon, $10 to $75, from sets at least 120 days old.
+1. Cards of 25 popular Pokemon, $4 and up, from sets at least 120 days old.
 2. Volume screen: TCGplayer publishes no sales counts, but its market price is built from sales, so the share of the
    last 13 weeks in which it moved stands in for volume.
 3. Signals are weighted by how well they ranked after-cost returns over the following 26 weeks, and dropped if the two halves of

@@ -48,7 +48,7 @@ def features(mk, lo, i, pub):
 
 def screen(f):
     s = CFG["screen"]
-    return f[f.price.between(s["min_price"], s["max_price"]) & (f.liq >= s["min_weeks_traded"])
+    return f[(f.price >= s["min_price"]) & (f.liq >= s["min_weeks_traded"])
              & (f.age_days >= s["min_set_age_days"])].dropna(subset=["mom26"])
 
 

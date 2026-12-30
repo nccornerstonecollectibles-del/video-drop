@@ -18,6 +18,7 @@ def main(argv=None):
     sub.add_parser("daily", help="sync, re-rank, refresh dashboard files and write the trend report")
     p = sub.add_parser("picks", help="rank cards that pass the volume and price screen")
     p.add_argument("--top", type=int, default=25)
+    p.add_argument("--flip", action="store_true", help="cards to resell at once instead of holding")
     p = sub.add_parser("deal", help="price a listing; card lines come from the arguments or stdin")
     p.add_argument("cards", nargs="*")
     p.add_argument("--ask", type=float)
@@ -44,6 +45,8 @@ def main(argv=None):
     p.add_argument("query"), p.add_argument("--max", type=float, default=100)
     p = sub.add_parser("hunt", help="find underpriced cards on TCGplayer, and on eBay once keys are set")
     p.add_argument("--top", type=int, default=60, help="ranked cards to search on eBay")
+    p = sub.add_parser("alert", help="say what happened with a bargain alert")
+    p.add_argument("id", type=int), p.add_argument("result", choices=["bought", "worn", "gone", "passed"]), p.add_argument("--note", default="")
     sub.add_parser("packs", help="pack price, singles value and average return for every set")
     sub.add_parser("page", help="run the Facebook Page reply agent (needs a public host)")
     a = ap.parse_args(argv)
@@ -61,7 +64,7 @@ def run(a):
         trends.daily()
     elif a.cmd == "picks":
         from . import score
-        print(score.table(score.rank(), a.top))
+        print(score.table(score.rank(), a.top, which="flip" if a.flip else "hold"))
     elif a.cmd == "deal":
         text = "\n".join(a.cards) if a.cards else sys.stdin.read()
         cash = None if a.ignore_cash else Ledger().cash()
@@ -98,6 +101,10 @@ def run(a):
         for x in hunt.ebay(a.top):
             print(f"- {x['action']} | ${x['landed']:.2f} with postage, {x['share']:.0%} of ${x['value']:.2f} | profit about ${x['profit']:.0f} | "
                   f"{x['title']}\n  {x['url']}")
+    elif a.cmd == "alert":
+        from . import alerts
+        alerts.result(a.id, a.result, a.note)
+        print("Recorded.")
     elif a.cmd == "packs":
         from . import packs
         print("\n".join(packs.lines(packs.today())))

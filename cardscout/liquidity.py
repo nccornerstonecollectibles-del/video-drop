@@ -27,8 +27,12 @@ def speed(h=None):
     return out
 
 
-def add(d):
+def words(days):
+    return "sells about every day" if days < 1.5 else f"sells about every {days:.0f} days" if days == days else "selling speed unknown"
+
+
+def add(d, h=None):
     """Join the speed columns onto rows that have pid and sub. Cards without enough days are labelled 'unknown'."""
-    d = d.join(speed(), on=["pid", "sub"])
+    d = d.join(speed(h), on=["pid", "sub"])
     d["speed"] = d.speed.fillna("unknown")
     return d

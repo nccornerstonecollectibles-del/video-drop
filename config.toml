@@ -8,8 +8,9 @@ poll_or_composite = ["Pikachu","Charizard","Gengar","Umbreon","Eevee","Mew","Luc
 market = ["Mewtwo","Gyarados","Blastoise","Snorlax","Raichu","Venusaur","Espeon","Celebi"]
 
 [screen]
-min_price = 10.0         # below this, fees and postage eat the profit
-max_price = 75.0
+min_price = 4.0           # below this, fees and postage take everything; there is no upper limit
+learn_from = [10.0, 75.0] # price band the ranking learns from; learning from every price at once tested worse
+ranges = [0, 10, 25, 50, 100, 250, 500]  # cards are ranked against others in the same range
 min_weeks_traded = 0.90   # share of the last 13 weeks in which TCGplayer market price moved
 min_set_age_days = 120    # new sets usually fall after release
 skip_sets = ["Jumbo Cards", "World Championship Decks", "Miscellaneous Cards & Products", "Blister Exclusives"]
@@ -17,6 +18,10 @@ skip_sets = ["Jumbo Cards", "World Championship Decks", "Miscellaneous Cards & P
 [eras]                    # by set release date; there is no official definition, so move these if you disagree
 mid_from = "2003-06-01"     # vintage before this: Wizards of the Coast sets, Base Set to Skyridge
 modern_from = "2016-12-01"  # mid era: EX to XY. Modern: Sun & Moon onward
+
+[flip]                    # cards to buy and resell at once, without waiting for a rise
+min_buy_pct = 0.65        # leave out cards that need a deeper discount than this to clear min_net_profit
+max_fall_4w = 0.10        # leave out cards that fell more than this in four weeks
 
 [liquidity]               # estimated from daily prices, see cardscout/liquidity.py
 window_days = 28
