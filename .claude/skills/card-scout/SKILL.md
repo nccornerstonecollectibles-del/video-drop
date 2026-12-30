@@ -53,7 +53,8 @@ summary with links, and say condition is unchecked. Once eBay keys exist, run `h
   Never send town pages or made-up search links: the user tried them on 2026-12-29 and none led to a listing. Listings seen only
   on town pages turned out useless. Most days there will be nothing; then say "No linkable local listings today" in one line.
 - Compare with `reports/local_leads.csv`, report only new or cheaper ones, then add them. Never store seller names.
-- Facebook offers this user no alert emails (2026-12-30), so do not suggest Gmail for alerts. Phone alerts plus screenshots are the route.
+- The saved search has no email option (2026-12-30). Open ideas: the account-wide Marketplace email setting, or a phone automation that
+  forwards Marketplace notifications to the business Gmail. Until one works, phone alerts plus screenshots are the route.
 - Skip mystery boxes, single sealed packs, anything over the cash limit, and prices such as $1 or $1,234 (placeholders).
 
 ## A listing arrives (text, screenshot or link text)
