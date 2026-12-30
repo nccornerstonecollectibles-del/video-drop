@@ -72,10 +72,11 @@ def flips(f):
     c, d = CFG["flip"], CFG["deal"]
     f = f[(f.price >= CFG["screen"]["min_price"]) & (f.age_days >= CFG["screen"]["min_set_age_days"])
           & (f.mom4 >= np.log(1 - c["max_fall_4w"]))].copy()
-    f["pay_up_to"] = np.minimum(f.price * d["max_pct"], sale_net(f.price) - d["min_net_profit"])
+    safe = f[["price", "usual"]].min(axis=1)  # a sudden jump is often one odd sale, so do not count on it
+    f["pay_up_to"] = np.minimum(safe * d["max_pct"], sale_net(safe) - d["min_net_profit"])
+    f["profit"] = sale_net(safe) - f.pay_up_to
     f = liquidity.add(f[f.pay_up_to >= f.price * c["min_buy_pct"]])
     f = f[f.speed.isin(["fast", "steady"])].copy()
-    f["profit"] = sale_net(f.price) - f.pay_up_to
     f["over"] = f.pay_up_to > budget()  # cards the cash cannot cover go last
     return f.sort_values(["over", "speed", "profit"], ascending=[True, True, False]).drop(columns="over")
 
@@ -97,7 +98,7 @@ def rank(save=True):
     ok = ok.reset_index().join(P[["name", "set", "num", "rarity", "url"]], on="pid")
     ok["pokemon"] = ok.name.map(species)
     ok["breakeven"] = ok.price.map(breakeven)
-    ok["pay_up_to"] = ok.price.map(lambda x: max(0, min(x * CFG["deal"]["max_pct"], sale_net(x) - 1)))
+    ok["pay_up_to"] = ok[["price", "usual"]].min(axis=1).map(lambda x: max(0, min(x * CFG["deal"]["max_pct"], sale_net(x) - 1)))
     ok["profit"] = sale_net(ok.price) - ok.pay_up_to
     ok["rise_needed"] = [rise_needed(p, b) for p, b in zip(ok.price, ok.pay_up_to)]
     fl = flips(f).reset_index().join(P[["name", "set", "num", "rarity", "url"]], on="pid")

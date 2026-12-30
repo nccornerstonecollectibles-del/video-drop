@@ -35,7 +35,7 @@ def features(mk, lo, i, pub):
     """Signals knowable on row i. `pub` maps pid to release date."""
     px, t = mk.iloc[i], mk.index[i]
     past = mk.iloc[max(0, i - 52):i + 1]
-    f = pd.DataFrame({"price": px})
+    f = pd.DataFrame({"price": px, "usual": mk.iloc[max(0, i - 4):i + 1].median()})  # usual: middle price of the last month
     for w in (4, 13, 26):
         f[f"mom{w}"] = np.log(px / mk.iloc[i - w])
     f["off_high"] = np.log(px / past.max())

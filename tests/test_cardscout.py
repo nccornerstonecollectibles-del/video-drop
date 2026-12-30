@@ -185,10 +185,11 @@ def test_days_to_sell(tmp_path):
 
 
 def test_flips_clear_the_minimum_profit(monkeypatch):
-    f = pd.DataFrame(dict(price=[20.0, 60.0, 100.0, 100.0], age_days=500, mom4=[0, 0, 0, -0.5]), index=pd.MultiIndex.from_product([[1, 2, 3, 4], ["N"]], names=["pid", "sub"]))
+    f = pd.DataFrame(dict(price=[20.0, 60.0, 100.0, 100.0, 300.0], usual=[20.0, 60.0, 100.0, 100.0, 110.0], age_days=500, mom4=[0, 0, 0, -0.5, 1]),
+                     index=pd.MultiIndex.from_product([[1, 2, 3, 4, 5], ["N"]], names=["pid", "sub"]))
     monkeypatch.setattr(liquidity, "add", lambda d, h=None: d.assign(speed="fast"))
     r = score.flips(f)
-    assert r.index.get_level_values("pid").tolist() == [3, 2]  # $20 cannot pay for its postage; the falling card is out
+    assert r.index.get_level_values("pid").tolist() == [3, 2]  # $20 cannot pay for its postage; the falling and the spiking card are out
     assert (r.profit >= 5 - 1e-9).all() and (r.pay_up_to <= r.price * 0.75).all()
     up = score.rise_needed(30.0, 19.0)
     assert sale_net(30 * (1 + up)) - 19 >= 5 > sale_net(30 * (1 + up) * 0.99) - 19

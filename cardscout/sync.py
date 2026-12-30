@@ -66,7 +66,7 @@ def product_rows(group, results):
 def add_to_history(day, prices, products):
     """Add one day of prices to the history kept in git: sealed products, and cards that are or once were worth selling."""
     x = prices[prices.mkt.notna()]
-    known = pd.MultiIndex.from_tuples([])
+    known = pd.MultiIndex.from_arrays([[], []])
     if any(HISTORY.glob("*.parquet")):
         known = pd.MultiIndex.from_frame(load_history()[["pid", "sub"]].drop_duplicates())
     card = x.pid.isin(products.loc[is_card(products), "pid"])
