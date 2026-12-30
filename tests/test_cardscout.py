@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from cardscout import deals, hunt, alerts, imports, leads, liquidity, packs, page, products, score, sync
+from cardscout import deals, hunt, alerts, imports, leads, liquidity, mastersets, packs, page, products, score, sync
 from cardscout.common import sale_net
 from cardscout.ledger import Ledger
 
@@ -262,3 +262,17 @@ def test_products_keep_their_own_price():
     r = products.table(P, X, pd.DataFrame(dict(set=["S"], ev_net=[1.0])), "2025-01-01").set_index("type")
     assert r.price.to_dict() == {"Booster box": 360.0, "Loose booster pack": 5.0}
     assert r.back_net.round(2).to_dict() == {"Booster box": 0.10, "Loose booster pack": 0.20}
+
+
+def test_master_set_counts_every_version_and_compares_like_with_like(monkeypatch, tmp_path):
+    log = tmp_path / "sets.csv"
+    log.write_text("day,set\n2026-01-01,S\n2026-01-01,Old\n"), monkeypatch.setattr(packs, "LOG", log)
+    base = dict(num="1", rarity="Rare")
+    P = pd.DataFrame([dict(base, pid=1, name="A", set="S", pub="2020-01-01"), dict(base, pid=2, name="B", set="Old", pub="2010-01-01")])
+    X = pd.DataFrame(dict(pid=[1, 1, 2], sub=["Normal", "Reverse Holofoil", "Normal"], mkt=[10.0, 30.0, 99.0]))
+    then = X.assign(mkt=[5.0, 15.0, 99.0])
+    r, months = mastersets.tables(P, X, {"2025-12-29": then, "2020-01-20": then}, "2026-12-29")
+    assert (r.set.tolist(), r.value[0], r.versions[0], r.chg_12m[0], r.since[0]) == (["S"], 40.0, 2, 1.0, "2025-12-29")
+    assert months.value.tolist() == [20.0, 40.0]
+    r = mastersets.tables(P, X, {"2025-12-29": then.iloc[:1]}, "2026-12-29")[0]  # half the versions unpriced: no change given
+    assert r.chg_12m[0] is None

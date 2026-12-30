@@ -4,7 +4,7 @@ import json
 import numpy as np
 import pandas as pd
 
-from . import backtest as bt, packs, products
+from . import backtest as bt, mastersets, packs, products
 from .common import DATA
 from .score import breakeven, budget, rank
 from .sync import species
@@ -45,5 +45,8 @@ def export():
                        breakeven_20=breakeven(20))]).round(4).to_csv(d / "summary.csv", index=False)
     sets = packs.today()
     sets.round(4).to_csv(d / "sets.csv", index=False)
+    masters, months = mastersets.today()
+    masters.round(4).to_csv(d / "masters.csv", index=False)
+    months.round(2).to_csv(d / "master_months.csv", index=False)
     products.today(sets).round(4).to_csv(d / "products.csv", index=False)
     return r

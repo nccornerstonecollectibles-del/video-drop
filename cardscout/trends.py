@@ -5,7 +5,7 @@ import subprocess
 import pandas as pd
 
 from .common import CFG, DATA, ROOT, load_history
-from . import liquidity, packs
+from . import liquidity, mastersets, packs
 from .sync import sealed, species
 
 REPORTS = ROOT / "reports"
@@ -98,6 +98,7 @@ def report(picks, previous):
     o += ["", "| Product | Set | Market | 90 days |", "|---|---|---|---|"]
     o += rows(boxes.nlargest(5, "d90"), "d90") + rows(boxes.nsmallest(5, "d90"), "d90")
     o += packs.lines(pd.read_csv(DATA / "dash" / "sets.csv", keep_default_na=True).fillna({"note": ""}))
+    o += mastersets.lines(pd.read_csv(DATA / "dash" / "masters.csv"))
     o += ["", f"Source: TCGplayer market prices via tcgcsv.com. Written {dt.date.today()}. Past moves do not predict future ones."]
     REPORTS.mkdir(exist_ok=True)
     f = REPORTS / f"{day}.md"

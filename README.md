@@ -50,6 +50,8 @@ cheapest pack price, the value of one of every card, and the average return from
 `pull_rates.toml`, treat cards of one rarity as equally likely, and ignore cards under $1. `data/history/sets.csv` keeps the daily figures.
 On the dashboard every unopened product (box, bundle, Elite Trainer Box, loose pack, blister, tin and so on) has its own row and price
 under its set; `cardscout/products.py` sorts them into types.
+`cardscout/mastersets.py` values a master set (every card, every version) for sets from the last ten years. `data/months` keeps one full
+snapshot of card prices a month from February 2024, when the free archive starts.
 
 ## Flip now and hold
 

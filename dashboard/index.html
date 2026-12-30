@@ -71,6 +71,20 @@
 <p class="mut"><span data-draw="pcnt" data-source="products" data-field="product">—</span> <button id="pmore" type="button" class="dash-button" hidden>Show more</button></p>
 <p class="mut">Packs inside is shown only where every product of that type holds the same number. Return is shown only for products that are nothing but packs, in sets where opened packs have been counted. Price per pack gives no credit for promo cards in blisters. † Too low: some valuable cards in the set have no measured odds. ‡ Odds estimated from similar sets. Cases and display boxes are left out. Older boxes rarely sell, so their price can be an old sale: compare it with the lowest listing.</p>
 </section>
+<section class="cd" id="masters" data-embeddable>
+<h2>Master sets from the last ten years</h2>
+<p class="mut">What one Near Mint copy of every card costs, in every version TCGplayer lists, including reverse holos and secret rares. Free price records start in February 2024, so earlier years are not shown.</p>
+<div class="ctl">
+<label for="mser">Released<select id="mser" class="dash-select"><option value="">All</option><option value="2017-2019">2017 to 2019</option><option value="2020-2022">2020 to 2022</option><option value="2023-2024">2023 to 2024</option><option value="2025-2099">2025 on</option></select></label>
+<label for="msord">Order by<select id="msord" class="dash-select"><option value="value">Highest cost</option><option value="low">Lowest cost</option><option value="chg_3m">Three-month change</option><option value="chg_12m">12-month change</option><option value="chg_all">Change since first price</option><option value="released">Newest</option></select></label>
+<label for="msset">Chart<select id="msset" class="dash-select" data-draw="msset" data-source="masters"></select></label>
+</div>
+<div class="ch" data-draw="msline" data-source="master_months"></div>
+<div class="sc"><table data-source="masters" data-row-key="set">
+<thead><tr><th data-field="set">Set</th><th data-field="value">Cost now</th><th data-field="versions">Cards and versions</th><th data-field="chg_3m">3 months</th><th data-field="chg_12m">12 months</th><th data-field="chg_all">Since first price</th><th data-field="top_price">Top card</th><th data-field="top_share">Top card’s share</th></tr></thead>
+<tbody data-draw="msrows"></tbody></table></div>
+<p class="mut">Changes compare only versions priced on both dates. Prices from a set’s first 60 days are left out. Fees and postage would take a large share if you sold a set card by card.</p>
+</section>
 <div class="two">
 <section class="cd" id="backtest" data-embeddable>
 <h2>Did the ranking work before?</h2>
@@ -139,6 +153,28 @@ dash.draw('packs',el=>{const s=dash.data('products');
  found=[rows.length,all.length];dash.draw('pcnt');document.querySelectorAll('#pmore').forEach(b=>{b.hidden=rows.length>=all.length})});
 const tip=box=>box.append('div').attr('class','tip').style('display','none');
 const place=(t,x,y,w)=>t.style('display',null).style('left',Math.max(0,Math.min(x+12,w-192))+'px').style('top',Math.max(0,y-60)+'px');
+const mdraw=()=>{dash.draw('msrows')};
+for(const id of['mser','msord'])document.querySelectorAll('#'+id).forEach(e=>e.addEventListener('change',mdraw));
+document.querySelectorAll('#msset').forEach(e=>e.addEventListener('change',()=>dash.draw('msline')));
+dash.draw('msrows',el=>{const s=dash.data('masters');
+ if(s.status!=='ok'){el.replaceChildren();if(s.status==='error'){const c=el.insertRow().insertCell();c.colSpan=8;c.textContent='The master set list could not be loaded.'}return}
+ const[y0,y1]=(val('mser')||'0-9999').split('-').map(Number),o=val('msord')||'value',big=v=>'$'+Math.round(+v).toLocaleString('en-US'),yr=r=>+String(r.released instanceof Date?r.released.toISOString():r.released).slice(0,4),iso=v=>v instanceof Date?v.toISOString().slice(0,10):String(v).slice(0,10);
+ const rows=s.data.filter(r=>yr(r)>=y0&&yr(r)<=y1).sort((a,b)=>o==='value'?b.value-a.value:o==='low'?a.value-b.value:o==='released'?iso(b.released).localeCompare(iso(a.released)):none(a[o])-none(b[o])||b[o]-a[o]);
+ el.replaceChildren(...rows.map(r=>{const tr=document.createElement('tr');tr.dataset.key=r.set;const c=tr.insertCell(),b=document.createElement('span'),sm=document.createElement('small');b.textContent=short(r.set);sm.textContent=yr(r);c.append(b,sm);
+  for(const[f,fn]of[['value',big],['versions',v=>+v],['chg_3m',v=>pct(v,1)],['chg_12m',v=>pct(v,1)],['chg_all',v=>pct(v,1)],['top_price',big],['top_share',v=>pct(v)]]){const d=tr.insertCell();d.textContent=fn(r[f]);
+   if(f==='top_price'||f==='chg_all'&&!none(r.since)){const x=document.createElement('small');x.textContent=f==='top_price'?r.top_card:d3.utcFormat('%b %Y')(new Date(r.since));if(f==='top_price'){x.style.whiteSpace='normal';x.style.minWidth='120px'}d.append(x)}
+   if(f.startsWith('chg')&&!none(r[f]))d.className=+r[f]>=0?'up':'dn'}
+  return tr}))});
+dash.draw('msline',el=>{const s=dash.data('master_months');el.replaceChildren();if(s.status!=='ok'){if(s.status==='error')el.textContent='The price history could not be loaded.';return}
+ const k=val('msset'),D=s.data.filter(r=>r.set===k).map(r=>({d:new Date(r.day),v:+r.value})).sort((a,b)=>a.d-b.d);if(D.length<2)return;
+ const W=el.clientWidth,H=260,M={l:62,r:16,t:14,b:26},b=d3.select(el),big=v=>'$'+Math.round(v).toLocaleString('en-US');
+ const x=d3.scaleUtc(d3.extent(D,r=>r.d),[M.l,W-M.r]),y=d3.scaleLinear([0,d3.max(D,r=>r.v)],[H-M.b,M.t]).nice();
+ const g=b.append('svg').attr('width',W).attr('height',H).attr('role','img').attr('aria-label',`Master set value of ${short(k)} by month`);
+ for(const v of y.ticks(5)){g.append('line').attr('x1',M.l).attr('x2',W-M.r).attr('y1',y(v)).attr('y2',y(v)).style('stroke',v?'var(--cds-chart-grid)':'var(--cds-chart-axis)');g.append('text').attr('x',M.l-8).attr('y',y(v)+4).attr('text-anchor','end').text(big(v))}
+ for(const v of x.ticks(Math.max(4,Math.floor(W/140))))g.append('text').attr('x',x(v)).attr('y',H-6).attr('text-anchor','middle').text(d3.utcFormat('%b %Y')(v));
+ g.append('path').attr('d',d3.line(r=>x(r.d),r=>y(r.v))(D)).style('fill','none').style('stroke',dash.colors[0]).style('stroke-width',2.5);
+ const t=tip(b);g.on('pointermove',e=>{const[px]=d3.pointer(e),r=D[d3.minIndex(D,r=>Math.abs(x(r.d)-px))];t.text(`${d3.utcFormat('%b %-d, %Y')(r.d)}: ${big(r.v)}`);place(t,x(r.d),y(r.v),W)}).on('pointerleave',()=>t.style('display','none'))});
+dash.draw('msset',el=>{const s=dash.data('masters'),old=el.value,v=s.status==='ok'?s.data.filter(r=>!none(r.chg_all)).map(r=>r.set):[];el.replaceChildren(...[...v].sort((a,b)=>short(a).localeCompare(short(b))).map(k=>new Option(short(k),k)));el.value=v.includes(old)?old:v[0]||'';dash.draw('msline')});
 dash.draw('bt',el=>{const s=dash.data('backtest');el.replaceChildren();if(s.status!=='ok'){if(s.status==='error')el.textContent='The backtest could not be loaded.';return}
  const D=s.data.map(r=>({d:new Date(r.date),t:+r.top_median,a:+r.all_median})),W=el.clientWidth,H=280,M={l:46,r:78,t:12,b:26},b=d3.select(el);
  const x=d3.scaleUtc(d3.extent(D,r=>r.d),[M.l,W-M.r]),y=d3.scaleLinear([Math.min(0,d3.min(D,r=>Math.min(r.t,r.a))),d3.max(D,r=>Math.max(r.t,r.a))],[H-M.b,M.t]).nice();

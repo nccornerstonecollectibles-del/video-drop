@@ -11,6 +11,8 @@ INFO = {
     "summary": ("Headline numbers", "Averages over the backtest dates, and the count of cards that pass today."),
     "backtest": ("Backtest by start date", "Six-month results of the top-ranked fifth against all cards that passed, using only earlier data."),
     "sets": ("Sets", "Value of the singles, top card and average return per pack. Pull rates are counts of opened packs, mostly TCGplayer's."),
+    "masters": ("Master sets", "TCGplayer market value of every card in every version, for sets from the last ten years."),
+    "master_months": ("Master set values by month", "Today's value worked back by the change in cards priced on both dates."),
     "products": ("Unopened products", "TCGplayer price of each unopened product by set, copied daily by tcgcsv.com."),
     "pokemon": ("12-month change by Pokémon", "Median change of cards that passed the checks a year ago."),
 }
