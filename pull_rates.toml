@@ -1,0 +1,150 @@
+# Chance of each rarity per pack, in percent. Pokemon publishes no official odds. These are counts of opened packs, mostly
+# TCGplayer's (2,000 to 8,500 packs a set), gathered 2026-12-30 from its articles, cardtrack.com and pullrates.com.
+# "1 in N" sources were turned into percent. A rarity with no measured rate is left out, so its cards add nothing.
+# undercounts = true: the set has valuable cards with no rate here, so its expected value is too low.
+
+["SV01: Scarlet & Violet Base Set"]
+"Double Rare" = 13.76
+"Ultra Rare" = 6.57
+"Illustration Rare" = 7.67
+"Special Illustration Rare" = 3.15
+"Hyper Rare" = 1.85
+["SV02: Paldea Evolved"]
+"Double Rare" = 14.3
+"Ultra Rare" = 6.67
+"Illustration Rare" = 7.69
+"Special Illustration Rare" = 3.17
+undercounts = true
+["SV03: Obsidian Flames"]
+"Double Rare" = 14.3
+"Ultra Rare" = 6.67
+"Illustration Rare" = 7.69
+"Special Illustration Rare" = 3.13
+"Hyper Rare" = 1.92
+["SV: Scarlet & Violet 151"]
+"Double Rare" = 12.5
+"Ultra Rare" = 6.25
+"Illustration Rare" = 8.33
+"Special Illustration Rare" = 3.11
+"Hyper Rare" = 1.96
+["SV04: Paradox Rift"]
+"Double Rare" = 15.57
+"Ultra Rare" = 6.64
+"Illustration Rare" = 7.70
+"Special Illustration Rare" = 2.11
+"Hyper Rare" = 1.22
+["SV: Paldean Fates"]
+"Double Rare" = 16.7
+"Ultra Rare" = 6.67
+"Illustration Rare" = 7.14
+"Special Illustration Rare" = 1.72
+"Hyper Rare" = 1.6
+"Shiny Rare" = 25.0
+"Shiny Ultra Rare" = 8.3
+["SV05: Temporal Forces"]
+"Double Rare" = 16.83
+"Ultra Rare" = 6.67
+"Illustration Rare" = 7.72
+"Special Illustration Rare" = 1.17
+"Hyper Rare" = 0.72
+"ACE SPEC Rare" = 5.0
+["SV06: Twilight Masquerade"]
+"Double Rare" = 16.7
+"Ultra Rare" = 6.67
+"Illustration Rare" = 7.69
+"Special Illustration Rare" = 1.16
+"Hyper Rare" = 0.72
+"ACE SPEC Rare" = 5.0
+["SV07: Stellar Crown"]
+"Double Rare" = 16.7
+"Ultra Rare" = 6.67
+"Illustration Rare" = 7.69
+"Special Illustration Rare" = 1.11
+"Hyper Rare" = 0.73
+"ACE SPEC Rare" = 5.0
+["SV08: Surging Sparks"]
+"Double Rare" = 16.7
+"Ultra Rare" = 6.67
+"Illustration Rare" = 7.69
+"Special Illustration Rare" = 1.15
+"Hyper Rare" = 0.53
+"ACE SPEC Rare" = 5.0
+["SV: Prismatic Evolutions"]
+"Double Rare" = 16.7
+"Ultra Rare" = 7.69
+"Special Illustration Rare" = 2.22
+undercounts = true
+["SV09: Journey Together"]
+"Double Rare" = 20.29
+"Ultra Rare" = 6.54
+"Illustration Rare" = 8.50
+"Special Illustration Rare" = 1.16
+"Hyper Rare" = 0.73
+["SV10: Destined Rivals"]
+"Double Rare" = 20.0
+"Ultra Rare" = 6.25
+"Illustration Rare" = 8.33
+"Special Illustration Rare" = 1.06
+"Hyper Rare" = 0.67
+["SV: Black Bolt"]
+"Double Rare" = 20.0
+"Ultra Rare" = 5.88
+"Illustration Rare" = 16.7
+"Special Illustration Rare" = 1.25
+undercounts = true
+["SV: White Flare"]
+"Double Rare" = 20.0
+"Ultra Rare" = 5.88
+"Illustration Rare" = 16.7
+"Special Illustration Rare" = 1.25
+undercounts = true
+["ME01: Mega Evolution"]
+"Double Rare" = 20.0
+"Ultra Rare" = 8.33
+"Illustration Rare" = 11.1
+"Special Illustration Rare" = 0.99
+"Mega Hyper Rare" = 0.08
+["ME02: Phantasmal Flames"]
+"Double Rare" = 20.0
+"Ultra Rare" = 8.33
+"Illustration Rare" = 11.1
+"Special Illustration Rare" = 1.25
+"Mega Hyper Rare" = 0.08
+["ME: Ascended Heroes"]
+"Double Rare" = 20.0
+"Ultra Rare" = 4.76
+"Illustration Rare" = 11.1
+"Special Illustration Rare" = 1.44
+"Mega Attack Rare" = 3.45
+undercounts = true
+["ME03: Perfect Order"]
+"Double Rare" = 20.97
+"Ultra Rare" = 8.54
+"Illustration Rare" = 11.20
+"Special Illustration Rare" = 1.23
+"Mega Hyper Rare" = 0.08
+["ME04: Chaos Rising"]
+"Double Rare" = 20.0
+"Ultra Rare" = 8.33
+"Illustration Rare" = 11.1
+"Special Illustration Rare" = 1.21
+"Mega Hyper Rare" = 0.08
+["ME05: Pitch Black"]
+"Double Rare" = 20.0
+"Ultra Rare" = 8.33
+"Illustration Rare" = 11.1
+"Special Illustration Rare" = 1.25
+"Mega Hyper Rare" = 0.08
+["ME: 30th Celebration"]
+"Double Rare" = 21.02
+"Illustration Rare" = 19.72
+"Classic Collection" = 10.15
+"Special Illustration Rare" = 4.88
+"Futuristic Rare" = 0.83
+["ME06: Delta Reign"]          # no count published yet: average of the earlier Mega Evolution sets
+"Double Rare" = 20.79
+"Ultra Rare" = 8.28
+"Illustration Rare" = 10.95
+"Special Illustration Rare" = 1.19
+"Mega Hyper Rare" = 0.08
+estimated = true

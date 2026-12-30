@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from cardscout import deals, hunt, imports, page, sync
+from cardscout import deals, hunt, imports, packs, page, sync
 from cardscout.ledger import Ledger
 
 CAT = pd.DataFrame([
@@ -137,3 +137,19 @@ def test_hunt_needs_the_listing_itself_to_drop(monkeypatch, tmp_path):
     pd.DataFrame([dict(pid=p, name="Eevee", set="X", num="1/2", url="u") for p in (1, 2)]).to_parquet(tmp_path / "products.parquet")
     monkeypatch.setattr(hunt, "load_history", lambda: h.copy()), monkeypatch.setattr(hunt, "DATA", tmp_path)
     assert list(hunt.tcgplayer()[0].pid) == [2]
+
+
+def test_eras():
+    assert [packs.era(d) for d in ("1999-01-09", "2003-06-18", "2016-11-02", "2017-02-03")] == ["vintage", "mid", "mid", "modern"]
+
+
+def test_pack_value(monkeypatch):
+    monkeypatch.setattr(packs, "RATES", {"S": {"Hit": 10.0}})
+    base = dict(set="S", pub="2024-01-01", url="u")
+    P = pd.DataFrame([dict(base, pid=1, name="S Booster Pack", num=None, rarity=None), dict(base, pid=2, name="S Booster Box", num=None, rarity=None),
+                      dict(base, pid=3, name="A", num="1/3", rarity="Hit"), dict(base, pid=4, name="B", num="2/3", rarity="Hit"),
+                      dict(base, pid=5, name="C", num="3/3", rarity="Common"), dict(base, pid=6, name="G", num="G1", rarity="Common", set="S: Vault")])
+    X = pd.DataFrame(dict(pid=[1, 2, 3, 4, 5, 6], sub="N", low=1.0, mkt=[5.0, 144.0, 99.5, 0.5, 0.25, 3.75]))
+    r = packs.summary(P, X, "2025-01-01").iloc[0]
+    assert (r.pack, r.how, r.cards, r.singles) == (4.0, "box", 4, 104.0)  # box share is cheaper; the vault counts with its set
+    assert r.ev == pytest.approx(0.1 * 99.5 / 2) and r.top_one_in == pytest.approx(20) and r.ev_net < r.ev

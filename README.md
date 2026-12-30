@@ -38,6 +38,12 @@ Never paste passwords into a chat or this repo. Keys belong in the environment's
   stops at 75% or lower. Photos, unclear cards and lots over the limits in `config.toml` go to a person, as does every agreed
   price. `PAGE_PLAN.md` has the launch steps.
 
+## Eras and packs
+
+Cards and sets are split into vintage, mid era and modern by release date (cut-offs in `config.toml`). `packs` shows, per set, the
+cheapest pack price, the value of one of every card, and the average return from opening a pack. Returns use measured pull rates in
+`pull_rates.toml`, treat cards of one rarity as equally likely, and ignore cards under $1. `data/history/sets.csv` keeps the daily figures.
+
 ## How the ranking works
 
 1. Cards of 25 popular Pokemon, $10 to $75, from sets at least 120 days old.

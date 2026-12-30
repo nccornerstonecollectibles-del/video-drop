@@ -18,6 +18,13 @@ Run commands from the repo root as `python3 -m cardscout <command>`. First use i
 The user wants deals brought to them, not to search. `hunt` runs in the daily report. Put its best leads first in the daily
 summary with links, and say condition is unchecked. Once eBay keys exist, run `hunt` in the daily routine too.
 
+## Eras and packs
+- The user tracks cards as vintage (to early 2003), mid era (2003 to 2016) and modern (2017 on). Report by era.
+- `packs` compares pack price, singles value and average return per set. Opening packs has lost money on average in every set
+  measured, so never call one a good buy to open for profit. Say "loses least" instead.
+- `pull_rates.toml` holds the odds. When TCGplayer publishes counts for a new set, add them with web search and remove `estimated`.
+  A new set needs its own entry there before it gets a return.
+
 ## Local listings (within 40 miles of Kannapolis, NC)
 - The user wants Facebook Marketplace collections and starts no public ads. They choose which sellers to contact.
 - Use WebSearch (mode extended, `allowed_domains` facebook.com) for "pokemon collection / binder / card lot / vintage" with nearby
@@ -65,7 +72,7 @@ tell the user, who decides.
 - `ebay "charizard 199/165" --max 220` lists live listings once EBAY_CLIENT_ID and EBAY_CLIENT_SECRET are set.
 
 ## Refreshing the dashboard ("Pokémon card buy list", slug 9debc2f3-ee67-49ba-b00a-53545f86371b)
-1. `daily` writes `data/dash/{picks,summary,backtest,pokemon}.csv`. Upload all four with the claude-artifacts upload_asset tool.
-2. `python3 dashboard/make_docs.py picks=<url> summary=<url> backtest=<url> pokemon=<url>`
+1. `daily` writes `data/dash/{picks,summary,backtest,pokemon,sets}.csv`. Upload all five with the claude-artifacts upload_asset tool.
+2. `python3 dashboard/make_docs.py picks=<url> summary=<url> backtest=<url> pokemon=<url> sets=<url>`
 3. Read the versions of `datasets/<name>` with db_get, then `db_write_files` op set from `data/dash/docs/<name>.json`.
    Leave `files/index.html` alone unless the page itself changed.

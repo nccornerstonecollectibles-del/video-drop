@@ -4,21 +4,23 @@ import json
 import numpy as np
 import pandas as pd
 
-from . import backtest as bt
+from . import backtest as bt, packs
 from .common import DATA
 from .score import breakeven, rank
 from .sync import species
 
 
-def export(top=400):
+def export(top=600):
     r = rank()
     ev = json.loads((DATA / "evidence.json").read_text())
     mk, lows = bt.weekly(latest=True)
     old = mk.iloc[-53]
     r["chg_12m"] = [px / old.get((p, s), np.nan) - 1 for p, s, px in zip(r.pid, r["sub"], r.price)]
     r["chg_3m"] = np.exp(r.mom13) - 1
+    P = pd.read_parquet(DATA / "products.parquet").set_index("pid")
+    r["era"] = r.pid.map(P["pub"]).map(packs.era)
     out = r.assign(key=r.pid.astype(str) + "-" + r["sub"], card=r.name, print=r["sub"], market=r.price, weeks_traded=r.liq)
-    cols = ["key", "pokemon", "card", "set", "num", "print", "rarity", "market", "low", "pay_up_to", "weeks_traded",
+    cols = ["key", "era", "pokemon", "card", "set", "num", "print", "rarity", "market", "low", "pay_up_to", "weeks_traded",
             "chg_3m", "chg_12m", "score", "url"]
     d = DATA / "dash"
     d.mkdir(exist_ok=True)
@@ -26,7 +28,6 @@ def export(top=400):
     wf = pd.DataFrame(ev["walk_forward"])
     wf.to_csv(d / "backtest.csv", index=False)
     # Cards chosen by how they looked a year ago; choosing by today's price would favour past winners.
-    P = pd.read_parquet(DATA / "products.parquet").set_index("pid")
     then = bt.screen(bt.features(mk, lows, len(mk) - 53, P["pub"]))
     then["chg_12m"] = mk.iloc[-1] / then.price - 1
     then["pokemon"] = then.index.get_level_values(0).map(P.name).map(species)
@@ -37,4 +38,5 @@ def export(top=400):
                        top_beat_fees=wf.top_beat_fees.mean(),
                        top_beat_fees_at_70=wf.top_beat_fees_at_70.mean(), worst_top_median=wf.top_median.min(),
                        breakeven_20=breakeven(20))]).round(4).to_csv(d / "summary.csv", index=False)
+    packs.today().round(4).to_csv(d / "sets.csv", index=False)
     return r

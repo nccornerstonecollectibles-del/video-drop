@@ -5,6 +5,7 @@ import subprocess
 import pandas as pd
 
 from .common import CFG, DATA, ROOT, load_history
+from . import packs
 from .sync import sealed, species
 
 REPORTS = ROOT / "reports"
@@ -28,7 +29,7 @@ def snapshot():
     px = h.pivot(index="day", columns=["pid", "sub"], values="mkt").sort_index()
     d = pd.DataFrame({"price": px.iloc[-1], "d1": change(px, 1), "d7": change(px, 7), "d30": change(px, 30),
                       "d90": change(px, 90)}).dropna(subset=["price"]).reset_index()
-    d = d.join(P[["name", "set", "url", "num"]], on="pid")
+    d = d.join(P[["name", "set", "url", "num", "pub"]], on="pid")
     boxes = d[sealed(d)]
     d["pokemon"] = d.name.map(species)
     return d[d.num.notna() & d.pokemon.notna() & ~d.set.isin(CFG["screen"]["skip_sets"])], boxes, px.index[-1].date()
@@ -52,6 +53,14 @@ def report(picks, previous):
     o = [f"# Card market, {day}", "", f"{len(picks)} cards pass the screen. Typical change of watched cards priced "
          f"${s['min_price']:.0f} to ${s['max_price']:.0f}: {pct(band.d7.median())} in 7 days, {pct(band.d30.median())} in 30, "
          f"{pct(band.d90.median())} in 90."]
+    band = band.assign(era=band["pub"].map(packs.era))
+    o += ["", "## By era", "", "| Era | Cards | 7 days | 30 days | 90 days | On the buy list |", "|---|---|---|---|---|---|"]
+    for e in ("vintage", "mid", "modern"):
+        g = band[band.era == e]
+        o.append(f"| {e} | {len(g)} | {pct(g.d7.median())} | {pct(g.d30.median())} | {pct(g.d90.median())} | {(picks.era == e).sum()} |")
+    for e in ("vintage", "mid", "modern"):
+        o += ["", f"## Top {e} cards", ""] + [f"- [{r['name']}]({r.url}), {r.set}: market ${r.price:.2f}, pay up to ${r.pay_up_to:.2f}"
+                                              for _, r in picks[picks.era == e].head(5).iterrows()]
     if previous is not None:
         new, gone = top[~top.key.isin(previous)], len(set(previous) - set(top.key))
         o += ["", f"## New in the top 50 ({len(new)} in, {gone} out)", ""]
@@ -69,6 +78,7 @@ def report(picks, previous):
     o += ["", f"## Sealed boxes, $30 to $300 (typical change {pct(boxes.d30.median())} in 30 days, {pct(boxes.d90.median())} in 90)"]
     o += ["", "| Product | Set | Market | 90 days |", "|---|---|---|---|"]
     o += rows(boxes.nlargest(5, "d90"), "d90") + rows(boxes.nsmallest(5, "d90"), "d90")
+    o += packs.lines(pd.read_csv(DATA / "dash" / "sets.csv", keep_default_na=True).fillna({"note": ""}))
     o += ["", f"Source: TCGplayer market prices via tcgcsv.com. Written {dt.date.today()}. Past moves do not predict future ones."]
     REPORTS.mkdir(exist_ok=True)
     f = REPORTS / f"{day}.md"

@@ -42,6 +42,7 @@ def main(argv=None):
     p.add_argument("query"), p.add_argument("--max", type=float, default=100)
     p = sub.add_parser("hunt", help="find underpriced cards on TCGplayer, and on eBay once keys are set")
     p.add_argument("--top", type=int, default=60, help="ranked cards to search on eBay")
+    sub.add_parser("packs", help="pack price, singles value and average return for every set")
     sub.add_parser("page", help="run the Facebook Page reply agent (needs a public host)")
     a = ap.parse_args(argv)
     try:
@@ -90,6 +91,9 @@ def run(a):
         for x in hunt.ebay(a.top):
             print(f"- {x['action']} | ${x['landed']:.2f} with postage, {x['share']:.0%} of ${x['value']:.2f} | profit about ${x['profit']:.0f} | "
                   f"{x['title']}\n  {x['url']}")
+    elif a.cmd == "packs":
+        from . import packs
+        print("\n".join(packs.lines(packs.today())))
     elif a.cmd == "page":
         from . import page
         page.serve()

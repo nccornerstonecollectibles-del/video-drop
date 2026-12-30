@@ -41,6 +41,7 @@
 <p class="mut">“Pay up to” is the most to offer for a Near Mint copy. “Weeks traded” is the share of the last 13 weeks in which the market price moved, a stand-in for sales volume.</p>
 <div class="ctl">
 <label for="mon">Pokémon<select id="mon" class="dash-select" data-draw="mon" data-source="picks"></select></label>
+<label for="era">Era<select id="era" class="dash-select"><option value="">All eras</option><option value="vintage">Vintage, to early 2003</option><option value="mid">Mid era, 2003 to 2016</option><option value="modern">Modern, 2017 on</option></select></label>
 <label for="cap">Market price<select id="cap" class="dash-select"><option value="999">Up to $75</option><option value="40">Up to $40</option><option value="20">Up to $20</option><option value="10">Up to $10</option></select></label>
 <label for="ord">Order by<select id="ord" class="dash-select"><option value="score">Score</option><option value="weeks_traded">Weeks traded</option><option value="market">Lowest price</option><option value="chg_3m">Three-month change</option></select></label>
 </div>
@@ -48,6 +49,18 @@
 <thead><tr><th data-field="card">Card</th><th data-field="market">Market</th><th data-field="pay_up_to">Pay up to</th><th data-field="weeks_traded">Weeks traded</th><th data-field="chg_3m">3 months</th><th data-field="chg_12m">12 months</th><th data-field="score">Score</th></tr></thead>
 <tbody data-draw="rows"></tbody></table></div>
 <p class="mut">Showing up to 40 cards. Links open TCGplayer.</p>
+</section>
+<section class="cd" id="packs" data-embeddable>
+<h2>Packs and sets</h2>
+<p class="mut">“Return” is the average resale value of what a pack gives you, after selling costs, as a share of the pack price. Under 100% loses money. “Packs per set” is how many packs you could buy for the price of one of every card.</p>
+<div class="ctl">
+<label for="pera">Era<select id="pera" class="dash-select"><option value="">All eras</option><option value="vintage">Vintage, to early 2003</option><option value="mid">Mid era, 2003 to 2016</option><option value="modern">Modern, 2017 on</option></select></label>
+<label for="pord">Order by<select id="pord" class="dash-select"><option value="back_net">Best return</option><option value="packs_to_buy_set">Packs per set</option><option value="pack">Lowest pack price</option><option value="pack_12m">Pack price, 12 months</option><option value="singles_12m">Singles, 12 months</option></select></label>
+</div>
+<div class="sc"><table data-source="sets" data-row-key="set">
+<thead><tr><th data-field="set">Set</th><th data-field="pack">Pack</th><th data-field="back_net">Return</th><th data-field="singles">All singles</th><th data-field="packs_to_buy_set">Packs per set</th><th data-field="top_price">Top card</th><th data-field="top_one_in">Odds of it</th><th data-field="pack_12m">Pack, 12 months</th><th data-field="singles_12m">Singles, 12 months</th></tr></thead>
+<tbody data-draw="packs"></tbody></table></div>
+<p class="mut">Return and odds appear only where opened packs have been counted. † Too low: some valuable cards in the set have no measured odds. ‡ Odds estimated from similar sets.</p>
 </section>
 <div class="two">
 <section class="cd" id="backtest" data-embeddable>
@@ -72,17 +85,29 @@ one('asof','as_of',v=>d3.utcFormat('%B %-d, %Y')(new Date(v)));
 const val=id=>{const e=document.getElementById(id);return e?e.value:''};
 dash.draw('mon',el=>{const s=dash.data('picks'),old=el.value;const names=s.status==='ok'?[...new Set(s.data.map(r=>r.pokemon))].sort():[];
  el.replaceChildren(new Option('All 25',''),...names.map(n=>new Option(n)));el.value=names.includes(old)?old:''});
-for(const id of['mon','cap','ord'])document.querySelectorAll('#'+id).forEach(e=>e.addEventListener('change',()=>dash.draw('rows')));
+for(const id of['mon','era','cap','ord'])document.querySelectorAll('#'+id).forEach(e=>e.addEventListener('change',()=>dash.draw('rows')));
 dash.draw('rows',el=>{const s=dash.data('picks');
  if(s.status!=='ok'){el.replaceChildren();if(s.status==='error'){const c=el.insertRow().insertCell();c.colSpan=7;c.textContent='The buy list could not be loaded.'}return}
- const m=val('mon'),cap=+(val('cap')||999),o=val('ord')||'score';
- const rows=s.data.filter(r=>(!m||r.pokemon===m)&&+r.market<=cap).sort((a,b)=>o==='market'?a.market-b.market:b[o]-a[o]).slice(0,40);
+ const m=val('mon'),er=val('era'),cap=+(val('cap')||999),o=val('ord')||'score';
+ const rows=s.data.filter(r=>(!m||r.pokemon===m)&&(!er||r.era===er)&&+r.market<=cap).sort((a,b)=>o==='market'?a.market-b.market:b[o]-a[o]).slice(0,40);
  el.replaceChildren(...rows.map(r=>{const tr=document.createElement('tr');tr.dataset.key=r.key;
   const c=tr.insertCell(),a=document.createElement('a'),sm=document.createElement('small');a.textContent=r.card;if(/^https:\/\//.test(r.url)){a.href=r.url;a.target='_blank';a.rel='noopener'}
   sm.textContent=r.set+' · '+r.num+' · '+r.print;c.append(a,sm);
   for(const[f,fn]of[['market',usd],['pay_up_to',usd],['weeks_traded',v=>pct(v)],['chg_3m',v=>pct(v,1)],['chg_12m',v=>pct(v,1)],['score',v=>Math.round(+v)]]){const d=tr.insertCell();d.textContent=fn(r[f]);if(f.startsWith('chg')&&r[f]!=='')d.className=+r[f]>=0?'up':'dn'}
   return tr}));
  if(!rows.length){const c=el.insertRow().insertCell();c.colSpan=7;c.textContent='No cards match these filters.'}});
+for(const id of['pera','pord'])document.querySelectorAll('#'+id).forEach(e=>e.addEventListener('change',()=>dash.draw('packs')));
+dash.draw('packs',el=>{const s=dash.data('sets');
+ if(s.status!=='ok'){el.replaceChildren();if(s.status==='error'){const c=el.insertRow().insertCell();c.colSpan=9;c.textContent='The set list could not be loaded.'}return}
+ const e=val('pera'),o=val('pord')||'back_net',has=r=>r[o]!==''&&r[o]!=null;
+ const rows=s.data.filter(r=>!e||r.era===e).sort((a,b)=>has(a)!==has(b)?(has(a)?-1:1):!has(a)?b.packs_to_buy_set-a.packs_to_buy_set:o==='pack'?a.pack-b.pack:b[o]-a[o]);
+ const nul=f=>v=>v===''||v==null?'—':f(v),big=v=>'$'+Math.round(+v).toLocaleString('en-US');
+ el.replaceChildren(...rows.map(r=>{const tr=document.createElement('tr');tr.dataset.key=r.set;const c=tr.insertCell(),sm=document.createElement('small');
+  c.append(r.set.replace(/^[A-Z0-9]+: /,'')+(r.note==='undercounts'?' †':r.note?' ‡':''),sm);sm.textContent=String(r.released).slice(0,4)+' · priced '+(r.how==='loose'?'as a loose pack':'from a '+r.how);
+  for(const[f,fn]of[['pack',usd],['back_net',nul(v=>pct(v))],['singles',big],['packs_to_buy_set',v=>(+v).toFixed(1)],['top_price',big],['top_one_in',nul(v=>'1 in '+Math.round(+v).toLocaleString('en-US'))],['pack_12m',v=>pct(v,1)],['singles_12m',v=>pct(v,1)]]){const d=tr.insertCell();d.textContent=fn(r[f]);
+   if(f==='top_price'){const x=document.createElement('small');x.textContent=r.top_card;x.style.whiteSpace='normal';x.style.minWidth='120px';d.append(x)}
+   if(f.endsWith('12m')&&r[f]!=='')d.className=+r[f]>=0?'up':'dn'}
+  return tr}))});
 const tip=box=>box.append('div').attr('class','tip').style('display','none');
 const place=(t,x,y,w)=>t.style('display',null).style('left',Math.max(0,Math.min(x+12,w-192))+'px').style('top',Math.max(0,y-60)+'px');
 dash.draw('bt',el=>{const s=dash.data('backtest');el.replaceChildren();if(s.status!=='ok'){if(s.status==='error')el.textContent='The backtest could not be loaded.';return}
