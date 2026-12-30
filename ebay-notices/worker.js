@@ -1,5 +1,5 @@
 // Answers eBay's account-deletion notices. Runs as a Cloudflare Worker.
-// Dex never saves buyer names or usernames, so there is nothing to delete: this only confirms receipt and keeps nothing.
+// CardHound never saves buyer names or usernames, so there is nothing to delete: this only confirms receipt and keeps nothing.
 // Settings needed: VERIFICATION_TOKEN (32 to 80 letters, numbers, _ or -) and ENDPOINT (this worker's exact https address).
 export default {
   async fetch(request, env) {

@@ -1,4 +1,4 @@
-# Card Scout
+# CardHound
 
 An agent that finds, prices and tracks Pokemon cards for resale. It follows the three jobs in the @pullpipeline videos
 (sourcing, profit tracking, supply deals) and adds a backtested buy list. You approve every message and purchase.

@@ -1,6 +1,6 @@
-# Getting Marketplace alerts to Dex
+# Getting Marketplace alerts to CardHound
 
-Facebook watches for new listings. Your phone or email passes the alert to Dex. Dex never touches Facebook.
+Facebook watches for new listings. Your phone or email passes the alert to CardHound. CardHound never touches Facebook.
 None of this has been tried on a real alert yet. Menu names come from outside guides and may differ on your phone.
 
 ## First: save the searches (5 minutes)
@@ -20,17 +20,17 @@ Save each one with alerts on, and allow Facebook notifications in your phone's s
 ## Way 3, iPhone (iOS 27)
 1. Shortcuts > new shortcut > add the trigger "When I receive a notification" > choose Facebook.
 2. Filter: the text contains "Marketplace" or "listing". Match the wording of a real alert.
-3. Add the action Send Email: to the business Gmail, subject `DEX ALERT`, body = the notification. Turn off the option to show it first.
+3. Add the action Send Email: to the business Gmail, subject `CARDHOUND ALERT`, body = the notification. Turn off the option to show it first.
 4. Turn off "Confirm Before Run" and allow it to run while locked.
 5. Test it with the phone locked. Guides disagree on whether iPhone sends email without a tap.
-   If it stops to ask, replace Send Email with Append to Text File, saved in Dropbox as `dex-alerts.txt`, one alert per line.
-   Dropbox is already connected to Dex. This is also untested.
+   If it stops to ask, replace Send Email with Append to Text File, saved in Dropbox as `cardhound-alerts.txt`, one alert per line.
+   Dropbox is already connected to CardHound. This is also untested.
 
 ## Way 3, Android (MacroDroid)
 1. Install MacroDroid and give it notification access. It can then read notifications, so choose only Facebook in the next step.
 2. Trigger: Notification Received > Facebook > text contains "Marketplace" or "listing". Turn on "prevent multiple triggers".
-3. Action: Send Email to the business Gmail, subject `DEX ALERT`, body `{not_title} {notification}`.
+3. Action: Send Email to the business Gmail, subject `CARDHOUND ALERT`, body `{not_title} {notification}`.
    Add the Gmail account under MacroDroid's settings first.
 
 ## Last: connect the business Gmail
-Connect it at https://claude.ai/customize/connectors, then tell Dex. Dex reads only the alerts.
+Connect it at https://claude.ai/customize/connectors, then tell CardHound. CardHound reads only the alerts.

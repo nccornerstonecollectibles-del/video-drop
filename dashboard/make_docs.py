@@ -21,7 +21,7 @@ now = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
 for k, url in (a.split("=", 1) for a in sys.argv[1:]):
     title, desc = INFO[k]
     doc = {"title": title, "description": desc, "link": "https://tcgcsv.com",
-           "source": {"kind": "file", "url": url, "name": f"{k}.csv", "format": "csv"}, "updated": {"at": now, "by": "Card Scout"}}
+           "source": {"kind": "file", "url": url, "name": f"{k}.csv", "format": "csv"}, "updated": {"at": now, "by": "CardHound"}}
     (OUT / f"{k}.json").write_text(json.dumps(doc))
 (OUT / "meta.json").write_text(json.dumps({"title": "Pokémon card buy list", "lang": "en"}))
 (OUT / "index.json").write_text(json.dumps({"text": (ROOT / "dashboard" / "index.html").read_text()}))
