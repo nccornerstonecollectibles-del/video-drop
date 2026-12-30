@@ -19,7 +19,7 @@ def sale_net(price):
 
 
 def load_history():
-    """Every saved day of watched-card prices: pid, sub, low, mkt, day."""
+    """Every saved day of card and sealed prices: pid, sub, low, mkt, day."""
     files = sorted(HISTORY.glob("*.parquet"))
     if not files:
         raise SystemExit("No price history yet. Run `python3 -m cardscout sync`.")
@@ -27,11 +27,13 @@ def load_history():
 
 
 def save_history(new):
-    """Merge rows into the monthly files. Only months present in `new` are rewritten."""
+    """Save days of prices. A new day gets its own small file, so a daily commit stays small; older files hold whole months."""
     HISTORY.mkdir(parents=True, exist_ok=True)
-    for month, g in new.groupby(new.day.str[:7]):
-        f = HISTORY / f"{month}.parquet"
-        if f.exists():
-            old = pd.read_parquet(f)
-            g = pd.concat([old[~old.day.isin(set(g.day))], g])
+    for day, g in new.groupby("day"):
+        month = HISTORY / f"{day[:7]}.parquet"
+        f = HISTORY / f"{day}.parquet"
+        if month.exists():
+            old = pd.read_parquet(month)
+            if (old.day == day).any():
+                f, g = month, pd.concat([old[old.day != day], g])
         g.sort_values(["pid", "sub", "day"]).to_parquet(f, index=False, compression="zstd")

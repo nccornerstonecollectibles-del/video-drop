@@ -32,7 +32,7 @@ def snapshot():
     d = d.join(P[["name", "set", "url", "num", "pub"]], on="pid")
     boxes = d[sealed(d)]
     d["pokemon"] = d.name.map(species)
-    return d[d.num.notna() & d.pokemon.notna() & ~d.set.isin(CFG["screen"]["skip_sets"])], boxes, px.index[-1].date()
+    return d[d.num.notna() & ~d.set.isin(CFG["screen"]["skip_sets"])], boxes, px.index[-1].date()
 
 
 def band():
@@ -57,7 +57,7 @@ def report(picks, previous):
     flips, picks = picks[picks["list"] == "flip"], picks[picks["list"] == "hold"].copy()
     keys = picks.pid.astype(str) + "-" + picks["sub"]
     top = picks.assign(key=keys).head(50)
-    o = [f"# Card market, {day}", "", f"{len(flips)} cards to flip now, {len(picks)} to buy and hold. Typical change of watched cards worth "
+    o = [f"# Card market, {day}", "", f"{len(flips)} cards to flip now, {len(picks)} to buy and hold. Typical change of cards worth "
          f"${s['min_price']:.0f} or more: {pct(band.d7.median())} in 7 days, {pct(band.d30.median())} in 30, "
          f"{pct(band.d90.median())} in 90."]
     band = band.assign(era=band["pub"].map(packs.era))
@@ -68,6 +68,11 @@ def report(picks, previous):
     o += ["", "## Flip now", "Fast sellers first. At or under the pay-up-to price, each clears the minimum profit at today's market price.", ""]
     o += [f"- [{r['name']}]({r.url}), {r.set}: market ${r.price:.2f}, pay up to ${r.pay_up_to:.2f} for about ${r.profit:.2f} profit, "
           f"{liquidity.words(r.days_per_sale)}" for _, r in flips.head(15).iterrows()]
+    seen, fkeys = REPORTS / "flips.txt", flips.pid.astype(str) + "-" + flips["sub"]
+    if seen.exists():
+        new = flips[~fkeys.isin(seen.read_text().split("\n"))]
+        o += ["", f"## New to flip now ({len(new)})", ""]
+        o += [f"- [{r['name']}]({r.url}), {r.set}: market ${r.price:.2f}, pay up to ${r.pay_up_to:.2f} for about ${r.profit:.2f} profit" for _, r in new.head(10).iterrows()]
     for e in ("vintage", "mid", "modern"):
         o += ["", f"## Top {e} cards to hold", ""] + [f"- [{r['name']}]({r.url}), {r.set}: market ${r.price:.2f}, pay up to ${r.pay_up_to:.2f}, {liquidity.words(r.days_per_sale)}"
                                               for _, r in picks[picks.era == e].head(5).iterrows()]
@@ -81,8 +86,10 @@ def report(picks, previous):
     o += ["", "## Possible bargains on TCGplayer", "Cheapest listing just fell well below that card's usual level. Check the condition first.", ""]
     o += tcg_lines()[0] + alerts.lines(past)
     head = ["", "| Card | Set | Market | Change |", "|---|---|---|---|"]
-    o += ["", "## Biggest 7-day rises"] + head + rows(band.nlargest(10, "d7"), "d7")
-    o += ["", "## Biggest 7-day falls"] + head + rows(band.nsmallest(10, "d7"), "d7")
+    live = liquidity.add(band)
+    live = live[live.speed.isin(["fast", "steady"])]  # one odd sale can triple the price of a card that rarely trades
+    o += ["", "## Biggest 7-day rises"] + head + rows(live.nlargest(10, "d7"), "d7")
+    o += ["", "## Biggest 7-day falls"] + head + rows(live.nsmallest(10, "d7"), "d7")
     g = band.groupby("pokemon")[["d7", "d30", "d90"]].median().sort_values("d30", ascending=False)
     o += ["", "## By Pokemon (typical change)", "", "| Pokemon | 7 days | 30 days | 90 days |", "|---|---|---|---|"]
     o += [f"| {k} | {pct(r.d7)} | {pct(r.d30)} | {pct(r.d90)} |" for k, r in g.iterrows()]
@@ -95,6 +102,7 @@ def report(picks, previous):
     REPORTS.mkdir(exist_ok=True)
     f = REPORTS / f"{day}.md"
     f.write_text("\n".join(o) + "\n")
+    seen.write_text("\n".join(fkeys) + "\n")
     (REPORTS / "top50.txt").write_text("\n".join(top.key) + "\n")
     return f
 

@@ -5,7 +5,6 @@ import pandas as pd
 
 from . import deals, imports, liquidity
 from .common import CFG, DATA, load_history, sale_net
-from .sync import species
 
 SKIP = re.compile(r"\b(lots?|bundle|proxy|custom|digital|choose|pick|repack|jumbo|japanese|jpn|korean|chinese|german|french|"
                   r"italian|spanish|portuguese|read|metal|sticker|code|playmat|sleeves?)\b", re.I)
@@ -30,7 +29,7 @@ def tcgplayer(day=None):
     d["mkt"] = d[["mkt", "was_mkt"]].min(axis=1)  # one odd sale can double the market price overnight
     d["ratio"] = d.low / d.mkt
     c = CFG["deal"]
-    d = d[d.mkt.ge(CFG["screen"]["min_price"]) & d.num.notna() & d.name.map(species).notna()
+    d = d[d.mkt.ge(CFG["screen"]["min_price"]) & d.num.notna()
           & ~d.set.isin(CFG["screen"]["skip_sets"]) & d.ratio.le(c["max_pct"]) & d.ratio.le(d.usual * 0.88) & d.low.le(d.was_low * 0.88) & d.usual.ge(0.70)]
     d = liquidity.add(d, h)
     d = d[d.speed != "slow"]

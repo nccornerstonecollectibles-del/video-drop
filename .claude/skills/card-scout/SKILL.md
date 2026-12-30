@@ -18,6 +18,10 @@ Run commands from the repo root as `python3 -m cardscout <command>`. First use i
 The user wants deals brought to them, not to search. `hunt` runs in the daily report. Put its best leads first in the daily
 summary with links, and say condition is unchecked. Once eBay keys exist, run `hunt` in the daily routine too.
 
+## Which cards are covered
+- Everything worth $4 or more, any Pokemon or trainer. The 25 in `[watchlist]` stay as a filter ("Top 25 Pokemon"), and their
+  prices have risen more than the rest, so lean towards them when two leads are equal.
+
 ## Flip now and hold
 - `picks --flip` lists cards that clear the minimum profit at today's price when bought at or under "pay up to". Lead with these.
   `picks` lists cards to hold: they need a rise first, so say how much. Never call a hold card a flip.

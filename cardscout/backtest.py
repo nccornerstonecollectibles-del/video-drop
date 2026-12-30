@@ -3,7 +3,7 @@ import numpy as np
 import pandas as pd
 
 from .common import CFG, DATA, load_history, sale_net
-from .sync import species
+from .sync import is_card
 
 HOLD = 26  # weeks held
 
@@ -15,7 +15,7 @@ def weekly(panel=None, latest=False):
     """
     p = load_history() if panel is None else panel
     P = pd.read_parquet(DATA / "products.parquet", columns=["pid", "name", "set", "num"])
-    P = P[P.num.notna() & ~P.set.isin(CFG["screen"]["skip_sets"]) & P.name.map(species).notna()]
+    P = P[is_card(P)]
     p = p[p.pid.isin(P.pid)]
     p = p.assign(day=pd.to_datetime(p.day))
     first, last = p.day.min(), p.day.max()

@@ -205,3 +205,13 @@ def test_alerts_follow_up(monkeypatch, tmp_path):
     assert alerts.load().result[0] == "worn"
     with pytest.raises(ValueError):
         alerts.result(9, "worn")
+
+
+def test_history_keeps_every_card_worth_selling(monkeypatch, tmp_path):
+    from cardscout import common
+    monkeypatch.setattr(common, "HISTORY", tmp_path), monkeypatch.setattr(sync, "HISTORY", tmp_path)
+    P = pd.DataFrame(dict(pid=[1, 2], name=["Lillie", "Bidoof"], num=["1/9", "2/9"], set="S"))
+    day = lambda a, b: pd.DataFrame(dict(pid=[1, 2], sub="N", low=1.0, mkt=[a, b]))
+    sync.add_to_history("2026-01-01", day(50.0, 0.1), P)
+    sync.add_to_history("2026-01-02", day(3.0, 0.1), P)  # once tracked, a card stays tracked after it falls
+    assert common.load_history()[["pid", "day"]].values.tolist() == [[1, "2026-01-01"], [1, "2026-01-02"]]

@@ -9,7 +9,7 @@ market = ["Mewtwo","Gyarados","Blastoise","Snorlax","Raichu","Venusaur","Espeon"
 
 [screen]
 min_price = 4.0           # below this, fees and postage take everything; there is no upper limit
-learn_from = [10.0, 75.0] # price band the ranking learns from; learning from every price at once tested worse
+learn_from = [10.0, 75.0] # price band the ranking learns from, watchlist cards only; learning from every price at once tested worse
 ranges = [0, 10, 25, 50, 100, 250, 500]  # cards are ranked against others in the same range
 min_weeks_traded = 0.90   # share of the last 13 weeks in which TCGplayer market price moved
 min_set_age_days = 120    # new sets usually fall after release

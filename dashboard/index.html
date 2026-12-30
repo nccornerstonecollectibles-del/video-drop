@@ -32,7 +32,7 @@
 <p class="mut">TCGplayer prices to <span data-draw="asof" data-source="summary" data-field="as_of">—</span>. Past prices do not promise future gains.</p>
 </header>
 <section class="kp" id="key-numbers">
-<div><b data-draw="c30" data-source="summary" data-field="chg_30d">—</b>typical price change of watched cards in the last 30 days</div>
+<div><b data-draw="c30" data-source="summary" data-field="chg_30d">—</b>typical price change of cards worth $4 or more in the last 30 days</div>
 <div><b data-draw="c90" data-source="summary" data-field="chg_90d">—</b>typical price change in the last 90 days</div>
 <div><b data-draw="ltn" data-source="summary" data-field="last_top_net">—</b>typical result after selling costs for top-ranked cards in the latest six-month test, bought at full market price</div>
 <div><b data-draw="be" data-source="summary" data-field="breakeven_20">—</b>rise a $20 card needs to break even if you pay full market price</div>
@@ -42,15 +42,16 @@
 <p class="mut">“Flip now” cards clear at least $5 after selling costs at today’s price if you pay no more than “Pay up to”. “Hold” cards must rise by “Rise needed” before they clear $5. Prices are for Near Mint copies. “Days per sale” is how often a copy sells, estimated from how often its price moves day to day. Cards that sell less than about once every five days are left off.</p>
 <div class="ctl">
 <label for="lst">List<select id="lst" class="dash-select"><option value="flip">Flip now</option><option value="hold">Hold</option></select></label>
-<label for="mon">Pokémon<select id="mon" class="dash-select" data-draw="mon" data-source="picks"></select></label>
+<label for="mon">Cards<select id="mon" class="dash-select" data-draw="mon" data-source="picks"></select></label>
 <label for="era">Era<select id="era" class="dash-select"><option value="">All eras</option><option value="vintage">Vintage, to early 2003</option><option value="mid">Mid era, 2003 to 2016</option><option value="modern">Modern, 2017 on</option></select></label>
 <label for="cap">Price range<select id="cap" class="dash-select"><option value="">Any price</option><option value="0-10">Under $10</option><option value="10-25">$10 to $25</option><option value="25-50">$25 to $50</option><option value="50-100">$50 to $100</option><option value="100-250">$100 to $250</option><option value="250-500">$250 to $500</option><option value="500-">$500 and up</option></select></label>
+<label for="fnd">Search<input id="fnd" type="search" class="dash-select" placeholder="Card, set or number" autocomplete="off"></label>
 <label for="ord">Order by<select id="ord" class="dash-select"><option value="best">Best first</option><option value="days_per_sale">Fastest selling</option><option value="market">Lowest price</option><option value="chg_3m">Three-month change</option></select></label>
 </div>
 <div class="sc"><table data-source="picks" data-row-key="key">
 <thead><tr><th data-field="card">Card</th><th data-field="market">Market</th><th data-field="pay_up_to">Pay up to</th><th data-field="profit">Profit now</th><th data-field="rise_needed">Rise needed</th><th data-field="days_per_sale">Days per sale</th><th data-field="chg_3m">3 months</th><th data-field="chg_12m">12 months</th><th data-field="score">Growth score</th></tr></thead>
 <tbody data-draw="rows"></tbody></table></div>
-<p class="mut">Showing up to 40 cards. Cards under $4 are left out because fees and postage take everything. Links open TCGplayer.</p>
+<p class="mut"><span data-draw="cnt" data-source="picks" data-field="card">—</span> Showing up to 40 cards. Cards under $4 are left out because fees and postage take everything. Links open TCGplayer.</p>
 </section>
 <section class="cd" id="packs" data-embeddable>
 <h2>Packs and sets</h2>
@@ -87,13 +88,17 @@ one('flips','flips',v=>v);one('holds','holds',v=>v);one('d0','first_start',mth);
 one('c30','chg_30d',v=>pct(v,1));one('c90','chg_90d',v=>pct(v,1));one('ltn','last_top_net',v=>pct(v,1));one('be','breakeven_20',v=>pct(v,1));
 one('asof','as_of',v=>d3.utcFormat('%B %-d, %Y')(new Date(v)));
 const val=id=>{const e=document.getElementById(id);return e?e.value:''};
-dash.draw('mon',el=>{const s=dash.data('picks'),old=el.value;const names=s.status==='ok'?[...new Set(s.data.map(r=>r.pokemon))].sort():[];
- el.replaceChildren(new Option('All 25',''),...names.map(n=>new Option(n)));el.value=names.includes(old)?old:''});
+dash.draw('mon',el=>{const s=dash.data('picks'),old=el.value;const names=s.status==='ok'?[...new Set(s.data.map(r=>r.pokemon).filter(Boolean))].sort():[];
+ const g=document.createElement('optgroup');g.label='One Pokémon';g.append(...names.map(n=>new Option(n)));el.replaceChildren(new Option('All cards',''),new Option('Top 25 Pokémon','top25'),g);el.value=old==='top25'||names.includes(old)?old:''});
+document.querySelectorAll('#fnd').forEach(e=>e.addEventListener('input',()=>dash.draw('rows')));
 for(const id of['lst','mon','era','cap','ord'])document.querySelectorAll('#'+id).forEach(e=>e.addEventListener('change',()=>dash.draw('rows')));
+let hits=0;
+dash.draw('cnt',el=>{el.textContent=hits.toLocaleString('en-US')+(hits===1?' card matches.':' cards match.')});
 dash.draw('rows',el=>{const s=dash.data('picks');
  if(s.status!=='ok'){el.replaceChildren();if(s.status==='error'){const c=el.insertRow().insertCell();c.colSpan=9;c.textContent='The buy list could not be loaded.'}return}
- const S=dash.data('summary'),bud=S.status==='ok'&&S.data[0]?+S.data[0].budget:0,big=v=>'$'+Math.round(v).toLocaleString('en-US'),m=val('mon'),er=val('era'),[lo,hi]=(val('cap')||'0-').split('-').map(Number),o=val('ord')||'best',L=val('lst')||'flip';
- const rows=s.data.filter(r=>r.list===L&&(!m||r.pokemon===m)&&(!er||r.era===er)&&+r.market>=lo&&(!hi||+r.market<hi)).sort((a,b)=>o==='best'?(L==='flip'?0:b.score-a.score):o==='market'||o==='days_per_sale'?(a[o]===''?999:a[o])-(b[o]===''?999:b[o]):b[o]-a[o]).slice(0,40);
+ const S=dash.data('summary'),bud=S.status==='ok'&&S.data[0]?+S.data[0].budget:0,big=v=>'$'+Math.round(v).toLocaleString('en-US'),m=val('mon'),q=val('fnd').trim().toLowerCase(),er=val('era'),[lo,hi]=(val('cap')||'0-').split('-').map(Number),o=val('ord')||'best',L=val('lst')||'flip';
+ const all=s.data.filter(r=>r.list===L&&(!m||(m==='top25'?!!r.pokemon:r.pokemon===m))&&(!q||(r.card+' '+r.set+' '+r.num).toLowerCase().includes(q))&&(!er||r.era===er)&&+r.market>=lo&&(!hi||+r.market<hi)).sort((a,b)=>o==='best'?(L==='flip'?0:b.score-a.score):o==='market'||o==='days_per_sale'?(a[o]===''?999:a[o])-(b[o]===''?999:b[o]):b[o]-a[o]);
+ hits=all.length;dash.draw('cnt');const rows=all.slice(0,40);
  el.replaceChildren(...rows.map(r=>{const tr=document.createElement('tr');tr.dataset.key=r.key;
   const c=tr.insertCell(),a=document.createElement('a'),sm=document.createElement('small');a.textContent=r.card;if(/^https:\/\//.test(r.url)){a.href=r.url;a.target='_blank';a.rel='noopener'}
   sm.textContent=r.set+' · '+r.num+' · '+r.print+(bud&&+r.pay_up_to>bud?' · over your '+big(bud)+' limit per buy':'');c.append(a,sm);

@@ -56,10 +56,10 @@ Everything else is a hold: `rise_needed` is the price gain it needs first. Barga
 
 ## How the ranking works
 
-1. Cards of 25 popular Pokemon, $4 and up, from sets at least 120 days old.
+1. Every Pokemon and trainer card, $4 and up, from sets at least 120 days old.
 2. Volume screen: TCGplayer publishes no sales counts, but its market price is built from sales, so the share of the
    last 13 weeks in which it moved stands in for volume.
-3. Signals are weighted by how well they ranked after-cost returns over the following 26 weeks, and dropped if the two halves of
+3. The weights are learned from the 25 watchlist Pokemon only, then used for every card. Signals are weighted by how well they ranked after-cost returns over the following 26 weeks, and dropped if the two halves of
    history disagree. `cardscout/backtest.py` holds the test, `data/evidence.json` the latest result.
 
 It ranks on past behaviour in a mostly rising market. It is not a forecast, and reprints can sink any card.

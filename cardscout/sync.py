@@ -13,7 +13,7 @@ import time
 import pandas as pd
 import requests
 
-from .common import CFG, DATA, HISTORY, WATCH, save_history
+from .common import CFG, DATA, HISTORY, WATCH, load_history, save_history
 
 BASE = "https://tcgcsv.com"
 S = requests.Session()
@@ -44,6 +44,11 @@ def sealed(products):
             & ~n.str.contains("Case|Code Card"))
 
 
+def is_card(products):
+    """Rows that are single cards of a normal size, any Pokemon or trainer."""
+    return products.num.notna() & ~products["set"].isin(CFG["screen"]["skip_sets"])
+
+
 def price_rows(gid, results):
     return [(gid, q["productId"], q["subTypeName"], q["lowPrice"], q["midPrice"], q["marketPrice"]) for q in results]
 
@@ -59,10 +64,14 @@ def product_rows(group, results):
 
 
 def add_to_history(day, prices, products):
-    """Add one day of watched-card and sealed-product prices to the history kept in git."""
-    cards = products.hp.notna() & products.name.map(species).notna()
-    ids = set(products.loc[cards | sealed(products), "pid"])
-    new = prices.loc[prices.pid.isin(ids) & prices.mkt.notna(), ["pid", "sub", "low", "mkt"]].assign(day=str(day))
+    """Add one day of prices to the history kept in git: sealed products, and cards that are or once were worth selling."""
+    x = prices[prices.mkt.notna()]
+    known = pd.MultiIndex.from_tuples([])
+    if any(HISTORY.glob("*.parquet")):
+        known = pd.MultiIndex.from_frame(load_history()[["pid", "sub"]].drop_duplicates())
+    card = x.pid.isin(products.loc[is_card(products), "pid"])
+    keep = card & (x.mkt.ge(CFG["screen"]["min_price"]) | pd.MultiIndex.from_frame(x[["pid", "sub"]]).isin(known))
+    new = x.loc[keep | x.pid.isin(products.loc[sealed(products), "pid"]), ["pid", "sub", "low", "mkt"]].assign(day=str(day))
     save_history(new)
 
 
