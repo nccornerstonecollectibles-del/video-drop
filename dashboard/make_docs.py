@@ -10,7 +10,8 @@ INFO = {
     "picks": ("Buy list", "Ranked cards from TCGplayer market prices, copied daily by tcgcsv.com."),
     "summary": ("Headline numbers", "Averages over the backtest dates, and the count of cards that pass today."),
     "backtest": ("Backtest by start date", "Six-month results of the top-ranked fifth against all cards that passed, using only earlier data."),
-    "sets": ("Packs and sets", "Pack price, value of the singles and average return per pack. Pull rates are counts of opened packs, mostly TCGplayer's."),
+    "sets": ("Sets", "Value of the singles, top card and average return per pack. Pull rates are counts of opened packs, mostly TCGplayer's."),
+    "products": ("Unopened products", "TCGplayer price of each unopened product by set, copied daily by tcgcsv.com."),
     "pokemon": ("12-month change by Pokémon", "Median change of cards that passed the checks a year ago."),
 }
 OUT.mkdir(parents=True, exist_ok=True)

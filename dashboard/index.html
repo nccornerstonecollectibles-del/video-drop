@@ -19,6 +19,9 @@
 .cs th{color:var(--color-fg-muted);font-weight:var(--cds-font-weight-medium)}
 .cs td a{color:inherit;font-weight:var(--cds-font-weight-medium)}
 .cs td small{display:block;color:var(--color-fg-muted)}
+.cs tr.grp th{text-align:left;white-space:normal;padding-top:22px;color:var(--color-fg);font-size:15px;font-weight:var(--cds-font-weight-medium)}
+.cs .ctl label{max-width:100%}.cs .ctl select{max-width:100%}
+.cs tr.grp small{display:block;max-width:min(70ch,calc(100vw - 110px));color:var(--color-fg-muted);font-weight:400}
 .cs .up{color:var(--color-ok)}.cs .dn{color:var(--color-bad)}
 .cs .ch{position:relative;min-height:260px}
 .cs .ch text{fill:var(--cds-text-secondary);font:var(--cds-font-size-caption) var(--font-anthropic-sans)}
@@ -54,16 +57,19 @@
 <p class="mut"><span data-draw="cnt" data-source="picks" data-field="card">—</span> Showing up to 40 cards. Cards under $4 are left out because fees and postage take everything. Links open TCGplayer.</p>
 </section>
 <section class="cd" id="packs" data-embeddable>
-<h2>Packs and sets</h2>
-<p class="mut">“Return” is the average resale value of what a pack gives you, after selling costs, as a share of the pack price. Under 100% loses money. “Packs per set” is how many packs you could buy for the price of one of every card.</p>
+<h2>Unopened products by set</h2>
+<p class="mut">Every unopened product has its own row and its own price, grouped under its set. “Return” is the average resale value of the cards inside, after selling costs, as a share of what that product costs. Under 100% loses money.</p>
 <div class="ctl">
+<label for="pset">Set<select id="pset" class="dash-select" data-draw="pset" data-source="products"></select></label>
+<label for="ptype">Product<select id="ptype" class="dash-select" data-draw="ptype" data-source="products"></select></label>
 <label for="pera">Era<select id="pera" class="dash-select"><option value="">All eras</option><option value="vintage">Vintage, to early 2003</option><option value="mid">Mid era, 2003 to 2016</option><option value="modern">Modern, 2017 on</option></select></label>
-<label for="pord">Order by<select id="pord" class="dash-select"><option value="back_net">Best return</option><option value="packs_to_buy_set">Packs per set</option><option value="pack">Lowest pack price</option><option value="pack_12m">Pack price, 12 months</option><option value="singles_12m">Singles, 12 months</option></select></label>
+<label for="pord">Order by<select id="pord" class="dash-select"><option value="set">Set, newest first</option><option value="old">Set, oldest first</option><option value="price">Lowest price</option><option value="chg_12m">12-month change</option><option value="chg_3m">Three-month change</option><option value="back_net">Best return</option></select></label>
 </div>
-<div class="sc"><table data-source="sets" data-row-key="set">
-<thead><tr><th data-field="set">Set</th><th data-field="pack">Pack</th><th data-field="back_net">Return</th><th data-field="singles">All singles</th><th data-field="packs_to_buy_set">Packs per set</th><th data-field="top_price">Top card</th><th data-field="top_one_in">Odds of it</th><th data-field="pack_12m">Pack, 12 months</th><th data-field="singles_12m">Singles, 12 months</th></tr></thead>
+<div class="sc"><table data-source="products" data-row-key="pid">
+<thead><tr><th data-field="product">Product</th><th data-field="price">Price</th><th data-field="low">Lowest listing</th><th data-field="packs">Packs inside</th><th data-field="per_pack">Price per pack</th><th data-field="back_net">Return</th><th data-field="chg_3m">3 months</th><th data-field="chg_12m">12 months</th></tr></thead>
 <tbody data-draw="packs"></tbody></table></div>
-<p class="mut">Return and odds appear only where opened packs have been counted. † Too low: some valuable cards in the set have no measured odds. ‡ Odds estimated from similar sets.</p>
+<p class="mut"><span data-draw="pcnt" data-source="products" data-field="product">—</span> <button id="pmore" type="button" class="dash-button" hidden>Show more</button></p>
+<p class="mut">Packs inside is shown only where every product of that type holds the same number. Return is shown only for products that are nothing but packs, in sets where opened packs have been counted. Price per pack gives no credit for promo cards in blisters. † Too low: some valuable cards in the set have no measured odds. ‡ Odds estimated from similar sets. Cases and display boxes are left out. Older boxes rarely sell, so their price can be an old sale: compare it with the lowest listing.</p>
 </section>
 <div class="two">
 <section class="cd" id="backtest" data-embeddable>
@@ -80,7 +86,7 @@
 </div>
 <script>
 {
-const pct=(v,s)=>v===''||v==null?'—':(s&&+v>0?'+':'')+Math.round(+v*100)+'%',usd=v=>'$'+(+v).toFixed(2);
+const pct=(v,s)=>v===''||v==null?'—':(s&&+v>0?'+':'')+Math.round(+v*100)+'%',usd=v=>'$'+(+v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const days=v=>v===''||v==null?'—':(+v).toFixed(+v<10?1:0);
 const one=(name,field,f)=>dash.draw(name,el=>{const s=dash.data('summary');el.textContent=s.status==='ok'&&s.data[0]?f(s.data[0][field]):'—'});
 const mth=v=>d3.utcFormat('%B %Y')(new Date(v));
@@ -105,18 +111,32 @@ dash.draw('rows',el=>{const s=dash.data('picks');
   for(const[f,fn]of[['market',usd],['pay_up_to',usd],['profit',usd],['rise_needed',v=>v===''||v==null?'—':pct(v,1)],['days_per_sale',days],['chg_3m',v=>pct(v,1)],['chg_12m',v=>pct(v,1)],['score',v=>v===''||v==null?'—':Math.round(+v)]]){const d=tr.insertCell();d.textContent=fn(r[f]);if(f.startsWith('chg')&&r[f]!=='')d.className=+r[f]>=0?'up':'dn'}
   return tr}));
  if(!rows.length){const c=el.insertRow().insertCell();c.colSpan=9;c.textContent='No cards match these filters.'}});
-for(const id of['pera','pord'])document.querySelectorAll('#'+id).forEach(e=>e.addEventListener('change',()=>dash.draw('packs')));
-dash.draw('packs',el=>{const s=dash.data('sets');
- if(s.status!=='ok'){el.replaceChildren();if(s.status==='error'){const c=el.insertRow().insertCell();c.colSpan=9;c.textContent='The set list could not be loaded.'}return}
- const e=val('pera'),o=val('pord')||'back_net',has=r=>r[o]!==''&&r[o]!=null;
- const rows=s.data.filter(r=>!e||r.era===e).sort((a,b)=>has(a)!==has(b)?(has(a)?-1:1):!has(a)?b.packs_to_buy_set-a.packs_to_buy_set:o==='pack'?a.pack-b.pack:b[o]-a[o]);
- const nul=f=>v=>v===''||v==null?'—':f(v),big=v=>'$'+Math.round(+v).toLocaleString('en-US');
- el.replaceChildren(...rows.map(r=>{const tr=document.createElement('tr');tr.dataset.key=r.set;const c=tr.insertCell(),sm=document.createElement('small');
-  c.append(r.set.replace(/^[A-Z0-9]+: /,'')+(r.note==='undercounts'?' †':r.note?' ‡':''),sm);sm.textContent=String(r.released).slice(0,4)+' · priced '+(r.how==='loose'?'as a loose pack':'from a '+r.how);
-  for(const[f,fn]of[['pack',usd],['back_net',nul(v=>pct(v))],['singles',big],['packs_to_buy_set',v=>(+v).toFixed(1)],['top_price',big],['top_one_in',nul(v=>'1 in '+Math.round(+v).toLocaleString('en-US'))],['pack_12m',v=>pct(v,1)],['singles_12m',v=>pct(v,1)]]){const d=tr.insertCell();d.textContent=fn(r[f]);
-   if(f==='top_price'){const x=document.createElement('small');x.textContent=r.top_card;x.style.whiteSpace='normal';x.style.minWidth='120px';d.append(x)}
-   if(f.endsWith('12m')&&r[f]!=='')d.className=+r[f]>=0?'up':'dn'}
-  return tr}))});
+let shown=60;
+const redraw=()=>{shown=60;dash.draw('packs')},short=n=>n.replace(/^[A-Z0-9]+: /,''),none=v=>v===''||v==null;
+for(const id of['pset','ptype','pera','pord'])document.querySelectorAll('#'+id).forEach(e=>e.addEventListener('change',redraw));
+document.querySelectorAll('#pmore').forEach(e=>e.addEventListener('click',()=>{shown+=100;dash.draw('packs')}));
+const fill=(name,all,get)=>dash.draw(name,el=>{const s=dash.data('products'),old=el.value,v=s.status==='ok'?get(s.data):[];el.replaceChildren(new Option(all,''),...v.map(([k,l])=>new Option(l,k)));el.value=v.some(x=>x[0]===old)?old:''});
+fill('pset','All sets',d=>[...new Set(d.map(r=>r.set))].map(k=>[k,short(k)]).sort((a,b)=>a[1].localeCompare(b[1])));
+fill('ptype','All products',d=>[...new Map(d.map(r=>[r.type,+r.rank]))].sort((a,b)=>a[1]-b[1]).map(([k])=>[k,k]));
+let found=[0,0];
+dash.draw('pcnt',el=>{el.textContent=found[1]?`Showing ${found[0].toLocaleString('en-US')} of ${found[1].toLocaleString('en-US')} products.`:''});
+dash.draw('packs',el=>{const s=dash.data('products');
+ if(s.status!=='ok'){el.replaceChildren();if(s.status==='error'){const c=el.insertRow().insertCell();c.colSpan=8;c.textContent='The product list could not be loaded.'}return}
+ const G=dash.data('sets'),info=new Map(G.status==='ok'?G.data.map(r=>[r.set,r]):[]),st=val('pset'),ty=val('ptype'),e=val('pera'),o=val('pord')||'set',by=o==='set'||o==='old',loose=r=>r.set==='Not from one set';
+ const all=s.data.filter(r=>(!st||r.set===st)&&(!ty||r.type===ty)&&(!e||(r.era===e&&!loose(r))));
+ all.sort((a,b)=>by?loose(a)-loose(b)||(o==='old'?1:-1)*String(a.released).localeCompare(String(b.released))||a.set.localeCompare(b.set)||a.rank-b.rank||b.price-a.price:none(a[o])-none(b[o])||(o==='price'?a[o]-b[o]:b[o]-a[o]));
+ const rows=all.slice(0,shown),big=v=>'$'+Math.round(+v).toLocaleString('en-US'),nul=f=>v=>none(v)?'—':f(v),out=[];let last=null;
+ for(const r of rows){const g=info.get(r.set);
+  if(by&&r.set!==last){last=r.set;const h=document.createElement('tr'),c=document.createElement('th'),sm=document.createElement('small');h.className='grp';c.colSpan=8;c.scope='colgroup';
+   c.append(short(r.set)+(loose(r)?'':' · '+String(r.released).slice(0,4)));
+   if(g){sm.textContent='One of every card: '+big(g.singles)+' · Top card: '+g.top_card+', '+big(g.top_price)+(none(g.top_one_in)?'':', 1 in '+Math.round(+g.top_one_in).toLocaleString('en-US')+' packs');c.append(sm)}
+   h.append(c);out.push(h)}
+  const tr=document.createElement('tr');tr.dataset.key=r.pid;const c=tr.insertCell(),a=document.createElement('a'),sm=document.createElement('small');a.textContent=r.product;if(/^https:\/\//.test(r.url)){a.href=r.url;a.target='_blank';a.rel='noopener'}
+  sm.textContent=by?r.type:r.type+' · '+short(r.set);c.append(a,sm);
+  for(const[f,fn]of[['price',usd],['low',nul(usd)],['packs',nul(v=>+v)],['per_pack',nul(usd)],['back_net',nul(v=>pct(v)+(g&&g.note==='undercounts'?' †':g&&g.note?' ‡':''))],['chg_3m',v=>pct(v,1)],['chg_12m',v=>pct(v,1)]]){const d=tr.insertCell();d.textContent=fn(r[f]);if(f.startsWith('chg')&&!none(r[f]))d.className=+r[f]>=0?'up':'dn'}
+  out.push(tr)}
+ el.replaceChildren(...out);if(!rows.length){const c=el.insertRow().insertCell();c.colSpan=8;c.textContent='No products match these filters.'}
+ found=[rows.length,all.length];dash.draw('pcnt');document.querySelectorAll('#pmore').forEach(b=>{b.hidden=rows.length>=all.length})});
 const tip=box=>box.append('div').attr('class','tip').style('display','none');
 const place=(t,x,y,w)=>t.style('display',null).style('left',Math.max(0,Math.min(x+12,w-192))+'px').style('top',Math.max(0,y-60)+'px');
 dash.draw('bt',el=>{const s=dash.data('backtest');el.replaceChildren();if(s.status!=='ok'){if(s.status==='error')el.textContent='The backtest could not be loaded.';return}

@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from cardscout import deals, hunt, alerts, imports, leads, liquidity, packs, page, score, sync
+from cardscout import deals, hunt, alerts, imports, leads, liquidity, packs, page, products, score, sync
 from cardscout.common import sale_net
 from cardscout.ledger import Ledger
 
@@ -211,7 +211,7 @@ def test_alerts_follow_up(monkeypatch, tmp_path):
 def test_history_keeps_every_card_worth_selling(monkeypatch, tmp_path):
     from cardscout import common
     monkeypatch.setattr(common, "HISTORY", tmp_path), monkeypatch.setattr(sync, "HISTORY", tmp_path)
-    P = pd.DataFrame(dict(pid=[1, 2], name=["Lillie", "Bidoof"], num=["1/9", "2/9"], set="S"))
+    P = pd.DataFrame(dict(pid=[1, 2], name=["Lillie", "Bidoof"], num=["1/9", "2/9"], set="S", rarity="Rare"))
     day = lambda a, b: pd.DataFrame(dict(pid=[1, 2], sub="N", low=1.0, mkt=[a, b]))
     sync.add_to_history("2026-01-01", day(50.0, 0.1), P)
     sync.add_to_history("2026-01-02", day(3.0, 0.1), P)  # once tracked, a card stays tracked after it falls
@@ -240,3 +240,25 @@ def test_leads_repeat_only_on_a_price_cut(tmp_path):
     assert [x["title"] for x in leads.triage([line.format(250)], log)] == ["Pokemon card collection"]
     assert leads.triage([line.format(250)], log) == []
     assert leads.triage([line.format(200)], log)[0]["why"] == "price cut from $250"
+
+
+@pytest.mark.parametrize("name,kind", [
+    ("Surging Sparks Booster Box", "Booster box"), ("Surging Sparks Half Booster Box", "Half booster box"),
+    ("Surging Sparks Booster Box Case", None), ("Code Card - Surging Sparks Booster Pack", None),
+    ("Evolving Skies Pokemon Center Elite Trainer Box (Exclusive)", "Pokémon Center Elite Trainer Box"),
+    ("151 Booster Pack", "Loose booster pack"), ("Team Up Sleeved Booster Pack", "Sleeved booster pack"),
+    ("Celestial Storm 3 Pack Booster Blister [Tapu Koko]", "Three-pack blister"), ("Checklane 2-Pack Blister [Archaludon]", "Two-pack blister"),
+    ("Costco Pokemon Surging Sparks 2-Pack Trainer Box and Booster Bundle", "Store bundle"), ("Team Up - Mini Booster Pack", "Mini or fun pack"),
+])
+def test_product_kinds(name, kind):
+    got = products.kind(pd.DataFrame([dict(name=name, num=None, rarity=None)]))[0]
+    assert got == kind or (kind is None and pd.isna(got))
+
+
+def test_products_keep_their_own_price():
+    base = dict(set="S", pub="2024-01-01", num=None, rarity=None, url="")
+    P = pd.DataFrame([dict(base, pid=1, name="S Booster Pack"), dict(base, pid=2, name="S Booster Box")])
+    X = pd.DataFrame(dict(pid=[1, 2], low=[4.0, 300.0], mkt=[5.0, 360.0]))
+    r = products.table(P, X, pd.DataFrame(dict(set=["S"], ev_net=[1.0])), "2025-01-01").set_index("type")
+    assert r.price.to_dict() == {"Booster box": 360.0, "Loose booster pack": 5.0}
+    assert r.back_net.round(2).to_dict() == {"Booster box": 0.10, "Loose booster pack": 0.20}

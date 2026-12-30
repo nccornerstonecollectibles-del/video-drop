@@ -48,6 +48,8 @@ filter is not part of the backtest. `listed` and `sell` record real days to sell
 Cards and sets are split into vintage, mid era and modern by release date (cut-offs in `config.toml`). `packs` shows, per set, the
 cheapest pack price, the value of one of every card, and the average return from opening a pack. Returns use measured pull rates in
 `pull_rates.toml`, treat cards of one rarity as equally likely, and ignore cards under $1. `data/history/sets.csv` keeps the daily figures.
+On the dashboard every unopened product (box, bundle, Elite Trainer Box, loose pack, blister, tin and so on) has its own row and price
+under its set; `cardscout/products.py` sorts them into types.
 
 ## Flip now and hold
 

@@ -13,6 +13,7 @@ import time
 import pandas as pd
 import requests
 
+from . import products as unopened
 from .common import CFG, DATA, HISTORY, WATCH, load_history, save_history
 
 BASE = "https://tcgcsv.com"
@@ -71,7 +72,7 @@ def add_to_history(day, prices, products):
         known = pd.MultiIndex.from_frame(load_history()[["pid", "sub"]].drop_duplicates())
     card = x.pid.isin(products.loc[is_card(products), "pid"])
     keep = card & (x.mkt.ge(CFG["screen"]["min_price"]) | pd.MultiIndex.from_frame(x[["pid", "sub"]]).isin(known))
-    new = x.loc[keep | x.pid.isin(products.loc[sealed(products), "pid"]), ["pid", "sub", "low", "mkt"]].assign(day=str(day))
+    new = x.loc[keep | x.pid.isin(products.loc[sealed(products) | unopened.kind(products).notna(), "pid"]), ["pid", "sub", "low", "mkt"]].assign(day=str(day))
     save_history(new)
 
 

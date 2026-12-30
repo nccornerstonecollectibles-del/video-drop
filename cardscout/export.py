@@ -4,7 +4,7 @@ import json
 import numpy as np
 import pandas as pd
 
-from . import backtest as bt, packs
+from . import backtest as bt, packs, products
 from .common import DATA
 from .score import breakeven, budget, rank
 from .sync import species
@@ -43,5 +43,7 @@ def export():
                        top_beat_fees=wf.top_beat_fees.mean(),
                        top_beat_fees_at_70=wf.top_beat_fees_at_70.mean(), worst_top_median=wf.top_median.min(),
                        breakeven_20=breakeven(20))]).round(4).to_csv(d / "summary.csv", index=False)
-    packs.today().round(4).to_csv(d / "sets.csv", index=False)
+    sets = packs.today()
+    sets.round(4).to_csv(d / "sets.csv", index=False)
+    products.today(sets).round(4).to_csv(d / "products.csv", index=False)
     return r
