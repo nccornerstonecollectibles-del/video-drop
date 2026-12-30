@@ -1,0 +1,11 @@
+import assert from 'node:assert';
+import { createHash } from 'node:crypto';
+import w from './worker.js';
+const env = { VERIFICATION_TOKEN: 'a'.repeat(40), ENDPOINT: 'https://x.example/' };
+const r = await w.fetch(new Request('https://x.example/?challenge_code=abc123'), env);
+assert.equal(r.status, 200);
+assert.match(r.headers.get('content-type'), /^application\/json/);
+assert.equal((await r.json()).challengeResponse, createHash('sha256').update('abc123' + env.VERIFICATION_TOKEN + env.ENDPOINT).digest('hex'));
+assert.equal((await w.fetch(new Request('https://x.example/', { method: 'POST', body: '{}' }), env)).status, 204);
+assert.equal((await w.fetch(new Request('https://x.example/?challenge_code=a'), {})).status, 500);
+console.log('ok');
