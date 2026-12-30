@@ -22,6 +22,9 @@ Save each one with alerts on, and allow Facebook notifications in your phone's s
 2. Filter: the text contains "Marketplace" or "listing". Match the wording of a real alert.
 3. Add the action Send Email: to the business Gmail, subject `DEX ALERT`, body = the notification. Turn off the option to show it first.
 4. Turn off "Confirm Before Run" and allow it to run while locked.
+5. Test it with the phone locked. Guides disagree on whether iPhone sends email without a tap.
+   If it stops to ask, replace Send Email with Append to Text File, saved in Dropbox as `dex-alerts.txt`, one alert per line.
+   Dropbox is already connected to Dex. This is also untested.
 
 ## Way 3, Android (MacroDroid)
 1. Install MacroDroid and give it notification access. It can then read notifications, so choose only Facebook in the next step.
