@@ -18,6 +18,13 @@ skip_sets = ["Jumbo Cards", "World Championship Decks", "Miscellaneous Cards & P
 mid_from = "2003-06-01"     # vintage before this: Wizards of the Coast sets, Base Set to Skyridge
 modern_from = "2016-12-01"  # mid era: EX to XY. Modern: Sun & Moon onward
 
+[liquidity]               # estimated from daily prices, see cardscout/liquidity.py
+window_days = 28
+min_days = 7              # fewer comparable days than this: "unknown"
+fast_days = 2.0           # a sale at least every 2 days
+steady_days = 5.0         # slower than this is "slow" and stays off the buy list
+slow_max_pct = 0.65       # most to pay for a slow card in a lot, as a share of value
+
 [deal]
 target_pct = 0.70         # opening goal
 max_pct = 0.75            # walk away above this

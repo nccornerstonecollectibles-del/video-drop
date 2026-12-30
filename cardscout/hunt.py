@@ -3,7 +3,7 @@ import re
 
 import pandas as pd
 
-from . import deals, imports
+from . import deals, imports, liquidity
 from .common import CFG, DATA, load_history, sale_net
 from .sync import species
 
@@ -30,6 +30,8 @@ def tcgplayer():
     c = CFG["deal"]
     d = d[d.mkt.ge(CFG["screen"]["min_price"]) & d.mkt.le(CFG["bankroll"]["start"]) & d.num.notna() & d.name.map(species).notna()
           & ~d.set.isin(CFG["screen"]["skip_sets"]) & d.ratio.le(c["max_pct"]) & d.ratio.le(d.usual * 0.88) & d.low.le(d.was_low * 0.88) & d.usual.ge(0.70)]
+    d = liquidity.add(d)
+    d = d[d.speed != "slow"]
     d = d.assign(profit=sale_net(d.mkt) - d.low - 1.5)  # about $1.50 postage on a small order
     return d[d.profit >= c["min_net_profit"]].sort_values("ratio"), days[-1]
 
@@ -71,5 +73,5 @@ def ebay(top=60, search=None):
 def tcg_lines(limit=10):
     d, day = tcgplayer()
     o = [f"- [{r.name}]({r.url}), {r.set}, {r.sub}: lowest ${r.low:.2f} against ${r.mkt:.2f} market ({r.ratio:.0%}; usually {r.usual:.0%}). "
-         f"About ${r.profit:.0f} profit if Near Mint" for r in d.head(limit).itertuples(index=False)]
+         f"About ${r.profit:.0f} profit if Near Mint. Sells about every {r.days_per_sale:.0f} days" for r in d.head(limit).itertuples(index=False)]
     return o or ["- None today."], day

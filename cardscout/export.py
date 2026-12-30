@@ -19,8 +19,8 @@ def export(top=600):
     r["chg_3m"] = np.exp(r.mom13) - 1
     P = pd.read_parquet(DATA / "products.parquet").set_index("pid")
     r["era"] = r.pid.map(P["pub"]).map(packs.era)
-    out = r.assign(key=r.pid.astype(str) + "-" + r["sub"], card=r.name, print=r["sub"], market=r.price, weeks_traded=r.liq)
-    cols = ["key", "era", "pokemon", "card", "set", "num", "print", "rarity", "market", "low", "pay_up_to", "weeks_traded",
+    out = r.assign(key=r.pid.astype(str) + "-" + r["sub"], card=r.name, print=r["sub"], market=r.price)
+    cols = ["key", "era", "pokemon", "card", "set", "num", "print", "rarity", "market", "low", "pay_up_to", "speed", "days_per_sale",
             "chg_3m", "chg_12m", "score", "url"]
     d = DATA / "dash"
     d.mkdir(exist_ok=True)

@@ -13,7 +13,7 @@ import time
 import pandas as pd
 import requests
 
-from .common import DATA, HISTORY, WATCH, save_history
+from .common import CFG, DATA, HISTORY, WATCH, save_history
 
 BASE = "https://tcgcsv.com"
 S = requests.Session()
@@ -95,6 +95,14 @@ def missing_mondays():
     have = {d for f in HISTORY.glob("*.parquet") for d in pd.read_parquet(f, columns=["day"]).day.unique()}
     days = pd.date_range("2024-02-12", pd.Timestamp.today().normalize() - pd.Timedelta(days=2), freq="W-MON")
     return [d for d in reversed(days.strftime("%Y-%m-%d").tolist()) if d not in have]
+
+
+def missing_recent():
+    """Days missing from the liquidity window, newest first. These matter more than older Mondays."""
+    have = {d for f in HISTORY.glob("*.parquet") for d in pd.read_parquet(f, columns=["day"]).day.unique()}
+    end = pd.Timestamp(max(have))
+    days = pd.date_range(end - pd.Timedelta(days=CFG["liquidity"]["window_days"]), end).strftime("%Y-%m-%d")
+    return [d for d in reversed(days) if d not in have]
 
 
 def backfill(days):

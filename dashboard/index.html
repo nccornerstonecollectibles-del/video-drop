@@ -38,15 +38,15 @@
 </section>
 <section class="cd" id="buy-list" data-embeddable>
 <h2>Buy list</h2>
-<p class="mut">“Pay up to” is the most to offer for a Near Mint copy. “Weeks traded” is the share of the last 13 weeks in which the market price moved, a stand-in for sales volume.</p>
+<p class="mut">“Pay up to” is the most to offer for a Near Mint copy. “Days per sale” is how often a copy sells, estimated from how often its price moves day to day. Cards that sell less than about once every five days are left off.</p>
 <div class="ctl">
 <label for="mon">Pokémon<select id="mon" class="dash-select" data-draw="mon" data-source="picks"></select></label>
 <label for="era">Era<select id="era" class="dash-select"><option value="">All eras</option><option value="vintage">Vintage, to early 2003</option><option value="mid">Mid era, 2003 to 2016</option><option value="modern">Modern, 2017 on</option></select></label>
 <label for="cap">Market price<select id="cap" class="dash-select"><option value="999">Up to $75</option><option value="40">Up to $40</option><option value="20">Up to $20</option><option value="10">Up to $10</option></select></label>
-<label for="ord">Order by<select id="ord" class="dash-select"><option value="score">Score</option><option value="weeks_traded">Weeks traded</option><option value="market">Lowest price</option><option value="chg_3m">Three-month change</option></select></label>
+<label for="ord">Order by<select id="ord" class="dash-select"><option value="score">Score</option><option value="days_per_sale">Fastest selling</option><option value="market">Lowest price</option><option value="chg_3m">Three-month change</option></select></label>
 </div>
 <div class="sc"><table data-source="picks" data-row-key="key">
-<thead><tr><th data-field="card">Card</th><th data-field="market">Market</th><th data-field="pay_up_to">Pay up to</th><th data-field="weeks_traded">Weeks traded</th><th data-field="chg_3m">3 months</th><th data-field="chg_12m">12 months</th><th data-field="score">Score</th></tr></thead>
+<thead><tr><th data-field="card">Card</th><th data-field="market">Market</th><th data-field="pay_up_to">Pay up to</th><th data-field="days_per_sale">Days per sale</th><th data-field="chg_3m">3 months</th><th data-field="chg_12m">12 months</th><th data-field="score">Score</th></tr></thead>
 <tbody data-draw="rows"></tbody></table></div>
 <p class="mut">Showing up to 40 cards. Links open TCGplayer.</p>
 </section>
@@ -78,6 +78,7 @@
 <script>
 {
 const pct=(v,s)=>v===''||v==null?'—':(s&&+v>0?'+':'')+Math.round(+v*100)+'%',usd=v=>'$'+(+v).toFixed(2);
+const days=v=>v===''||v==null?'—':(+v).toFixed(+v<10?1:0);
 const one=(name,field,f)=>dash.draw(name,el=>{const s=dash.data('summary');el.textContent=s.status==='ok'&&s.data[0]?f(s.data[0][field]):'—'});
 one('n','passed',v=>(+v).toLocaleString('en-US'));one('top','top_median',v=>pct(v,1));one('all','all_median',v=>pct(v,1));
 one('fees','top_beat_fees',v=>pct(v));one('f70','top_beat_fees_at_70',v=>pct(v));one('worst','worst_top_median',v=>pct(v,1));one('be','breakeven_20',v=>pct(v,1));
@@ -89,11 +90,11 @@ for(const id of['mon','era','cap','ord'])document.querySelectorAll('#'+id).forEa
 dash.draw('rows',el=>{const s=dash.data('picks');
  if(s.status!=='ok'){el.replaceChildren();if(s.status==='error'){const c=el.insertRow().insertCell();c.colSpan=7;c.textContent='The buy list could not be loaded.'}return}
  const m=val('mon'),er=val('era'),cap=+(val('cap')||999),o=val('ord')||'score';
- const rows=s.data.filter(r=>(!m||r.pokemon===m)&&(!er||r.era===er)&&+r.market<=cap).sort((a,b)=>o==='market'?a.market-b.market:b[o]-a[o]).slice(0,40);
+ const rows=s.data.filter(r=>(!m||r.pokemon===m)&&(!er||r.era===er)&&+r.market<=cap).sort((a,b)=>o==='market'||o==='days_per_sale'?(a[o]===''?999:a[o])-(b[o]===''?999:b[o]):b[o]-a[o]).slice(0,40);
  el.replaceChildren(...rows.map(r=>{const tr=document.createElement('tr');tr.dataset.key=r.key;
   const c=tr.insertCell(),a=document.createElement('a'),sm=document.createElement('small');a.textContent=r.card;if(/^https:\/\//.test(r.url)){a.href=r.url;a.target='_blank';a.rel='noopener'}
   sm.textContent=r.set+' · '+r.num+' · '+r.print;c.append(a,sm);
-  for(const[f,fn]of[['market',usd],['pay_up_to',usd],['weeks_traded',v=>pct(v)],['chg_3m',v=>pct(v,1)],['chg_12m',v=>pct(v,1)],['score',v=>Math.round(+v)]]){const d=tr.insertCell();d.textContent=fn(r[f]);if(f.startsWith('chg')&&r[f]!=='')d.className=+r[f]>=0?'up':'dn'}
+  for(const[f,fn]of[['market',usd],['pay_up_to',usd],['days_per_sale',days],['chg_3m',v=>pct(v,1)],['chg_12m',v=>pct(v,1)],['score',v=>Math.round(+v)]]){const d=tr.insertCell();d.textContent=fn(r[f]);if(f.startsWith('chg')&&r[f]!=='')d.className=+r[f]>=0?'up':'dn'}
   return tr}));
  if(!rows.length){const c=el.insertRow().insertCell();c.colSpan=7;c.textContent='No cards match these filters.'}});
 for(const id of['pera','pord'])document.querySelectorAll('#'+id).forEach(e=>e.addEventListener('change',()=>dash.draw('packs')));

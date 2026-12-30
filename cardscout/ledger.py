@@ -17,6 +17,8 @@ class Ledger:
         self.db = sqlite3.connect(path)
         self.db.row_factory = sqlite3.Row
         self.db.executescript(SCHEMA)
+        if "listed" not in {r["name"] for r in self.db.execute("pragma table_info(lots)")}:
+            self.db.execute("alter table lots add column listed text")
 
     def _run(self, sql, args):
         with self.db:
@@ -49,6 +51,17 @@ class Ledger:
             self.db.execute("insert into sales(day,lot,qty,gross,fees,ship,basis,channel) values(?,?,?,?,?,?,?,?)",
                             (str(dt.date.today()), lot, qty, gross, fees, ship, basis, channel))
         return gross - fees - ship - basis
+
+    def listed(self, lot, day=None):
+        day = str(dt.date.fromisoformat(day) if day else dt.date.today())
+        with self.db:
+            if not self.db.execute("update lots set listed=? where id=?", (day, lot)).rowcount:
+                raise ValueError(f"There is no lot {lot}.")
+
+    def days_to_sell(self):
+        """Real posted-to-sold days for your own cards."""
+        return [dict(r) for r in self.db.execute("select l.item, julianday(s.day)-julianday(l.listed) days from sales s "
+                                                 "join lots l on l.id=s.lot where l.listed is not null order by s.id")]
 
     def expense(self, what, amount):
         self._positive(amount=amount)

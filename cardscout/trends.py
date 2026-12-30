@@ -59,7 +59,7 @@ def report(picks, previous):
         g = band[band.era == e]
         o.append(f"| {e} | {len(g)} | {pct(g.d7.median())} | {pct(g.d30.median())} | {pct(g.d90.median())} | {(picks.era == e).sum()} |")
     for e in ("vintage", "mid", "modern"):
-        o += ["", f"## Top {e} cards", ""] + [f"- [{r['name']}]({r.url}), {r.set}: market ${r.price:.2f}, pay up to ${r.pay_up_to:.2f}"
+        o += ["", f"## Top {e} cards", ""] + [f"- [{r['name']}]({r.url}), {r.set}: market ${r.price:.2f}, pay up to ${r.pay_up_to:.2f}, sells about every {r.days_per_sale:.0f} days"
                                               for _, r in picks[picks.era == e].head(5).iterrows()]
     if previous is not None:
         new, gone = top[~top.key.isin(previous)], len(set(previous) - set(top.key))
@@ -91,7 +91,7 @@ def daily():
     from . import export, sync
     print(sync.daily())
     try:  # fill in older history a little each day, within the site's limits
-        sync.backfill(sync.missing_mondays()[:8])
+        sync.backfill((sync.missing_recent() + sync.missing_mondays())[:8])
     except (SystemExit, OSError, subprocess.SubprocessError) as e:
         print("Backfill paused:", e)
     last = REPORTS / "top50.txt"

@@ -18,6 +18,11 @@ Run commands from the repo root as `python3 -m cardscout <command>`. First use i
 The user wants deals brought to them, not to search. `hunt` runs in the daily report. Put its best leads first in the daily
 summary with links, and say condition is unchecked. Once eBay keys exist, run `hunt` in the daily routine too.
 
+## Liquidity
+- `days_per_sale` is an estimate from daily prices (method in `cardscout/liquidity.py`), not from real listing and sale dates.
+  Say "about" and never call them posted-versus-sold data. Slow cards stay off the buy list and lower the ceiling in `deal`.
+- When the user puts a lot up for sale, run `listed <lot>`. `status` then shows real days from listing to sale.
+
 ## Eras and packs
 - The user tracks cards as vintage (to early 2003), mid era (2003 to 2016) and modern (2017 on). Report by era.
 - `packs` compares pack price, singles value and average return per set. Opening packs has lost money on average in every set

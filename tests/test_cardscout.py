@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from cardscout import deals, hunt, imports, packs, page, sync
+from cardscout import deals, hunt, imports, liquidity, packs, page, sync
 from cardscout.ledger import Ledger
 
 CAT = pd.DataFrame([
@@ -153,3 +153,31 @@ def test_pack_value(monkeypatch):
     r = packs.summary(P, X, "2025-01-01").iloc[0]
     assert (r.pack, r.how, r.cards, r.singles) == (4.0, "box", 4, 104.0)  # box share is cheaper; the vault counts with its set
     assert r.ev == pytest.approx(0.1 * 99.5 / 2) and r.top_one_in == pytest.approx(20) and r.ev_net < r.ev
+
+
+def _days(prices, lows, start="2026-01-01", pid=1):
+    return pd.DataFrame(dict(day=pd.date_range(start, periods=len(prices)).astype(str), pid=pid, sub="N", mkt=prices, low=lows))
+
+
+def test_liquidity():
+    moving, still = [10 + i / 10 for i in range(11)], [10.0] * 11
+    h = pd.concat([_days(moving, [8, 9] * 5 + [8]), _days(still, still, pid=2), _days([9.0, 9.5], [8, 8], "2025-12-20", 1)])
+    s = liquidity.speed(h).reset_index().set_index("pid")
+    assert s.days_checked.tolist() == [11, 10]  # December 20-21 counts; the gap to January 1 does not
+    assert s.speed.to_dict() == {1: "fast", 2: "slow"}
+
+
+def test_slow_cards_lower_the_ceiling():
+    base = dict(pid=1, name="Eevee", set="S", sub="N", num="1/9", n="1", tot="9", mkt=100.0, low=90.0, url="u", hp="50")
+    at = lambda speed: deals.evaluate("Eevee 1/9 NM", cat=pd.DataFrame([dict(base, speed=speed)]))["ceiling"]
+    assert at("slow") == pytest.approx(65) and at("fast") == pytest.approx(75) and at("unknown") == pytest.approx(75)
+
+
+def test_days_to_sell(tmp_path):
+    L = Ledger(tmp_path / "l.db")
+    lot = L.buy("Eevee", 10)
+    L.listed(lot, "2026-01-01")
+    L.sell(lot, 20, 2, 1)
+    assert L.days_to_sell()[0]["days"] > 0
+    with pytest.raises(ValueError):
+        L.listed(99)

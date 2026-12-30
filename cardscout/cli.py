@@ -31,6 +31,8 @@ def main(argv=None):
     p.add_argument("lot", type=int), p.add_argument("gross", type=float)
     p.add_argument("--fees", type=float, required=True), p.add_argument("--ship", type=float, required=True)
     p.add_argument("--qty", type=int, default=1), p.add_argument("--channel", default="")
+    p = sub.add_parser("listed", help="note that a lot went up for sale, so days to sell can be measured")
+    p.add_argument("lot", type=int), p.add_argument("--day", help="YYYY-MM-DD, default today")
     p = sub.add_parser("expense")
     p.add_argument("what"), p.add_argument("amount", type=float)
     sub.add_parser("status", help="cash, money tied up, revenue, net profit, next budget")
@@ -70,14 +72,19 @@ def run(a):
         print(f"Lot {L.buy(a.item, a.cost, a.qty, a.source)} recorded. Cash left ${L.cash():,.2f}")
     elif a.cmd == "sell":
         print(f"Net profit on this sale ${Ledger().sell(a.lot, a.gross, a.fees, a.ship, a.qty, a.channel):,.2f}")
+    elif a.cmd == "listed":
+        Ledger().listed(a.lot, a.day)
+        print("Recorded.")
     elif a.cmd == "expense":
         Ledger().expense(a.what, a.amount)
         print("Recorded.")
     elif a.cmd == "status":
         L = Ledger()
         print(usd(L.status()))
+        for r in L.days_to_sell():
+            print(f"  sold after {r['days']:.0f} days: {r['item']}")
         for r in L.inventory():
-            print(f"  lot {r['id']}: {r['left_qty']}x {r['item']} (cost ${r['cost'] / r['qty'] * r['left_qty']:.2f}, {r['day']})")
+            print(f"  lot {r['id']}: {r['left_qty']}x {r['item']} (cost ${r['cost'] / r['qty'] * r['left_qty']:.2f}, bought {r['day']}, {'listed ' + r['listed'] if r['listed'] else 'not listed'})")
     elif a.cmd == "supply":
         unit, deal = Ledger().supply_price(a.item, a.store, a.pack_price, a.units)
         print(f"${unit:.3f} each: " + ("DEAL, stock up" if deal else "not low enough to act on"))

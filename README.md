@@ -38,6 +38,11 @@ Never paste passwords into a chat or this repo. Keys belong in the environment's
   stops at 75% or lower. Photos, unclear cards and lots over the limits in `config.toml` go to a person, as does every agreed
   price. `PAGE_PLAN.md` has the launch steps.
 
+## Liquidity
+
+TCGplayer does not publish listing or sale dates, so selling speed is estimated from daily prices: how often the market price moves. Limits are in `[liquidity]` in `config.toml`. The daily run fills in the last 28 days first. This
+filter is not part of the backtest. `listed` and `sell` record real days to sell for your own cards.
+
 ## Eras and packs
 
 Cards and sets are split into vintage, mid era and modern by release date (cut-offs in `config.toml`). `packs` shows, per set, the

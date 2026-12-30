@@ -3,6 +3,7 @@ import re
 
 import pandas as pd
 
+from . import liquidity
 from .common import CFG, DATA, sale_net
 
 CONDS = [("DMG", r"\b(damaged|dmg|crease[sd]?|torn)\b"), ("HP", r"\b(hp|heavily played|heavy play)\b(?!\s*\d)"),
@@ -15,7 +16,7 @@ def catalog():
     p = pd.read_parquet(DATA / "products.parquet")
     x = pd.read_parquet(DATA / "prices.parquet")
     c = p[p.num.notna()].merge(x[["pid", "sub", "low", "mkt"]], on="pid")
-    c = c[c.mkt.notna()].copy()
+    c = liquidity.add(c[c.mkt.notna()])
     c["n"] = c.num.str.split("/").str[0].str.lstrip("0").str.upper()
     c["tot"] = c.num.str.split("/").str[1].fillna("").str.lstrip("0").str.upper()
     return c
@@ -68,9 +69,9 @@ def evaluate(text, ask=None, cash=None, cat=None):
         qty = int(q[1]) if q else 1
         value = float(r.mkt) * d["condition"][cond or "LP"]
         rows.append(dict(card=f"{r['name']} ({r['set']}, {r['sub']})", qty=qty, cond=cond or "unstated, assumed LP",
-                         market=float(r.mkt), value=value * qty, net=sale_net(value) * qty, note=note, url=r.url))
+                         market=float(r.mkt), value=value * qty, net=sale_net(value) * qty, note=note, speed=r.get("speed", "unknown"), url=r.url))
     value, net = sum(r["value"] for r in rows), sum(r["net"] for r in rows)
-    ceiling = max(0.0, min(value * d["max_pct"], net - d["min_net_profit"]))
+    ceiling = max(0.0, min(sum(r["value"] * (CFG["liquidity"]["slow_max_pct"] if r["speed"] == "slow" else d["max_pct"]) for r in rows), net - d["min_net_profit"]))
     if cash is not None:
         ceiling = min(ceiling, cash * (1 - CFG["bankroll"]["reserve_pct"]))
     out = dict(rows=rows, problems=problems, value=value, net_if_sold=net,
@@ -125,7 +126,7 @@ def render_reply(ev, seller, ours=0):
 def render(ev):
     o = [f"VERDICT: {ev['verdict']}"]
     for r in ev["rows"]:
-        o.append(f"  {r['qty']}x {r['card']} | market ${r['market']:.2f} | {r['cond']} | value ${r['value']:.2f}"
+        o.append(f"  {r['qty']}x {r['card']} | market ${r['market']:.2f} | {r['cond']} | value ${r['value']:.2f} | sells: {r['speed']}"
                  + (f" | CHECK: {r['note']}" if r["note"] else ""))
     o += [f"  NOT PRICED {p}" for p in ev["problems"]]
     o.append(f"  Value ${ev['value']:.2f}; cash after fees and shipping if all sell ${ev['net_if_sold']:.2f}")

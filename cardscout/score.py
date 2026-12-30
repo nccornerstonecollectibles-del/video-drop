@@ -4,7 +4,7 @@ import json
 import numpy as np
 import pandas as pd
 
-from . import backtest as bt
+from . import backtest as bt, liquidity
 from .common import CFG, DATA, load_history, sale_net
 from .sync import species
 
@@ -62,7 +62,8 @@ def rank(save=True):
     mk, lo = bt.weekly(panel, latest=True)
     f = bt.features(mk, lo, len(mk) - 1, P["pub"])
     f["low"] = lo.iloc[-1]
-    ok = bt.screen(f).copy()
+    ok = liquidity.add(bt.screen(f))
+    ok = ok[ok.speed != "slow"].copy()  # not part of the backtest: daily prices do not go back far enough
     ok["score"] = (combine(ok, w).rank(pct=True) * 100).round(1)
     ok = ok.reset_index().join(P[["name", "set", "num", "rarity", "url"]], on="pid")
     ok["pokemon"] = ok.name.map(species)
@@ -84,6 +85,6 @@ def table(r, top=25, per_pokemon=3):
     out = pd.DataFrame({
         "score": r.score, "card": r.name.str.slice(0, 38), "set": r.set.str.slice(0, 28), "print": r["sub"].str.slice(0, 8),
         "market": r.price.map("${:.2f}".format), "3mo": (np.exp(r.mom13) - 1).map("{:+.0%}".format),
-        "vs high": (np.exp(r.off_high) - 1).map("{:+.0%}".format), "weeks traded": r.liq.map("{:.0%}".format),
+        "vs high": (np.exp(r.off_high) - 1).map("{:+.0%}".format), "days/sale": r.days_per_sale.map("{:.1f}".format),
         "pay up to": r.pay_up_to.map("${:.2f}".format)})
     return out.to_string(index=False)
