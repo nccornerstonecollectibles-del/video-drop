@@ -47,7 +47,7 @@
 <label for="lst">List<select id="lst" class="dash-select"><option value="flip">Flip now</option><option value="hold">Hold</option></select></label>
 <label for="mon">Cards<select id="mon" class="dash-select" data-draw="mon" data-source="picks"></select></label>
 <label for="era">Era<select id="era" class="dash-select"><option value="">All eras</option><option value="vintage">Vintage, to early 2003</option><option value="mid">Mid era, 2003 to 2016</option><option value="modern">Modern, 2017 on</option></select></label>
-<label for="cap">Price range<select id="cap" class="dash-select"><option value="">Any price</option><option value="0-10">Under $10</option><option value="10-25">$10 to $25</option><option value="25-50">$25 to $50</option><option value="50-100">$50 to $100</option><option value="100-250">$100 to $250</option><option value="250-500">$250 to $500</option><option value="500-">$500 and up</option></select></label>
+<label for="cap">Price under ($)<input id="cap" type="number" class="dash-select" min="0" step="any" inputmode="decimal" placeholder="Any price" autocomplete="off"></label>
 <label for="fnd">Search<input id="fnd" type="search" class="dash-select" placeholder="Card, set or number" autocomplete="off"></label>
 <label for="ord">Order by<select id="ord" class="dash-select"><option value="best">Best first</option><option value="days_per_sale">Fastest selling</option><option value="market">Lowest price</option><option value="chg_3m">Three-month change</option></select></label>
 </div>
@@ -110,14 +110,14 @@ one('asof','as_of',v=>d3.utcFormat('%B %-d, %Y')(new Date(v)));
 const val=id=>{const e=document.getElementById(id);return e?e.value:''};
 dash.draw('mon',el=>{const s=dash.data('picks'),old=el.value;const names=s.status==='ok'?[...new Set(s.data.map(r=>r.pokemon).filter(Boolean))].sort():[];
  const g=document.createElement('optgroup');g.label='One Pokémon';g.append(...names.map(n=>new Option(n)));el.replaceChildren(new Option('All cards',''),new Option('Top 25 Pokémon','top25'),g);el.value=old==='top25'||names.includes(old)?old:''});
-document.querySelectorAll('#fnd').forEach(e=>e.addEventListener('input',()=>dash.draw('rows')));
-for(const id of['lst','mon','era','cap','ord'])document.querySelectorAll('#'+id).forEach(e=>e.addEventListener('change',()=>dash.draw('rows')));
+document.querySelectorAll('#fnd,#cap').forEach(e=>e.addEventListener('input',()=>dash.draw('rows')));
+for(const id of['lst','mon','era','ord'])document.querySelectorAll('#'+id).forEach(e=>e.addEventListener('change',()=>dash.draw('rows')));
 let hits=0;
 dash.draw('cnt',el=>{el.textContent=hits.toLocaleString('en-US')+(hits===1?' card matches.':' cards match.')});
 dash.draw('rows',el=>{const s=dash.data('picks');
  if(s.status!=='ok'){el.replaceChildren();if(s.status==='error'){const c=el.insertRow().insertCell();c.colSpan=9;c.textContent='The buy list could not be loaded.'}return}
- const S=dash.data('summary'),bud=S.status==='ok'&&S.data[0]?+S.data[0].budget:0,big=v=>'$'+Math.round(v).toLocaleString('en-US'),m=val('mon'),q=val('fnd').trim().toLowerCase(),er=val('era'),[lo,hi]=(val('cap')||'0-').split('-').map(Number),o=val('ord')||'best',L=val('lst')||'flip';
- const all=s.data.filter(r=>r.list===L&&(!m||(m==='top25'?!!r.pokemon:r.pokemon===m))&&(!q||(r.card+' '+r.set+' '+r.num).toLowerCase().includes(q))&&(!er||r.era===er)&&+r.market>=lo&&(!hi||+r.market<hi)).sort((a,b)=>o==='best'?(L==='flip'?0:b.score-a.score):o==='market'||o==='days_per_sale'?(a[o]===''?999:a[o])-(b[o]===''?999:b[o]):b[o]-a[o]);
+ const S=dash.data('summary'),bud=S.status==='ok'&&S.data[0]?+S.data[0].budget:0,big=v=>'$'+Math.round(v).toLocaleString('en-US'),m=val('mon'),q=val('fnd').trim().toLowerCase(),er=val('era'),hi=+val('cap')||0,o=val('ord')||'best',L=val('lst')||'flip';
+ const all=s.data.filter(r=>r.list===L&&(!m||(m==='top25'?!!r.pokemon:r.pokemon===m))&&(!q||(r.card+' '+r.set+' '+r.num).toLowerCase().includes(q))&&(!er||r.era===er)&&(!hi||+r.market<hi)).sort((a,b)=>o==='best'?(L==='flip'?0:b.score-a.score):o==='market'||o==='days_per_sale'?(a[o]===''?999:a[o])-(b[o]===''?999:b[o]):b[o]-a[o]);
  hits=all.length;dash.draw('cnt');const rows=all.slice(0,40);
  el.replaceChildren(...rows.map(r=>{const tr=document.createElement('tr');tr.dataset.key=r.key;
   const c=tr.insertCell(),a=document.createElement('a'),sm=document.createElement('small');a.textContent=r.card;if(/^https:\/\//.test(r.url)){a.href=r.url;a.target='_blank';a.rel='noopener'}
