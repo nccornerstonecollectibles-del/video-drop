@@ -17,6 +17,9 @@
 .cs th,.cs td{text-align:right;padding:9px 10px;border-bottom:1px solid var(--color-border-line);white-space:nowrap}
 .cs th:first-child,.cs td:first-child{text-align:left;white-space:normal;min-width:190px}
 .cs th{color:var(--color-fg-muted);font-weight:var(--cds-font-weight-medium)}
+.cs th button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-block;padding:6px 0;margin:-6px 0;white-space:nowrap}
+.cs th button:hover,.cs th[aria-sort] button{color:var(--color-fg)}.cs th button:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:3px}
+.cs th button span{display:inline-block;width:1.1em;text-align:center;margin-left:3px;opacity:.45}.cs th[aria-sort] button span{opacity:1}
 .cs td a{color:inherit;font-weight:var(--cds-font-weight-medium)}
 .cs td small{display:block;color:var(--color-fg-muted)}
 .cs tr.grp th{text-align:left;white-space:normal;padding-top:22px;color:var(--color-fg);font-size:15px;font-weight:var(--cds-font-weight-medium)}
@@ -49,8 +52,8 @@
 <label for="era">Era<select id="era" class="dash-select"><option value="">All eras</option><option value="vintage">Vintage, to early 2003</option><option value="mid">Mid era, 2003 to 2016</option><option value="modern">Modern, 2017 on</option></select></label>
 <label for="cap">Price under ($)<input id="cap" type="number" class="dash-select" min="0" step="any" inputmode="decimal" placeholder="Any price" autocomplete="off"></label>
 <label for="fnd">Search<input id="fnd" type="search" class="dash-select" placeholder="Card, set or number" autocomplete="off"></label>
-<label for="ord">Order by<select id="ord" class="dash-select"><option value="best">Best first</option><option value="days_per_sale">Fastest selling</option><option value="market">Lowest price</option><option value="chg_3m">Three-month change</option></select></label>
 </div>
+<p class="mut">Click a column heading to sort by it. Click again to reverse, and once more to go back to the usual order.</p>
 <div class="sc"><table data-source="picks" data-row-key="key">
 <thead><tr><th data-field="card">Card</th><th data-field="market">Market</th><th data-field="pay_up_to">Pay up to</th><th data-field="profit">Profit now</th><th data-field="rise_needed">Rise needed</th><th data-field="days_per_sale">Days per sale</th><th data-field="chg_3m">3 months</th><th data-field="chg_12m">12 months</th><th data-field="score">Growth score</th></tr></thead>
 <tbody data-draw="rows"></tbody></table></div>
@@ -63,8 +66,9 @@
 <label for="pset">Set<select id="pset" class="dash-select" data-draw="pset" data-source="products"></select></label>
 <label for="ptype">Product<select id="ptype" class="dash-select" data-draw="ptype" data-source="products"></select></label>
 <label for="pera">Era<select id="pera" class="dash-select"><option value="">All eras</option><option value="vintage">Vintage, to early 2003</option><option value="mid">Mid era, 2003 to 2016</option><option value="modern">Modern, 2017 on</option></select></label>
-<label for="pord">Order by<select id="pord" class="dash-select"><option value="set">Set, newest first</option><option value="old">Set, oldest first</option><option value="price">Lowest price</option><option value="chg_12m">12-month change</option><option value="chg_3m">Three-month change</option><option value="back_net">Best return</option></select></label>
+<label for="pord">Set order<select id="pord" class="dash-select"><option value="set">Newest set first</option><option value="old">Oldest set first</option></select></label>
 </div>
+<p class="mut">Click a column heading to sort by it. Click again to reverse, and once more to go back to the usual order.</p>
 <div class="sc"><table data-source="products" data-row-key="pid">
 <thead><tr><th data-field="product">Product</th><th data-field="price">Price</th><th data-field="low">Lowest listing</th><th data-field="packs">Packs inside</th><th data-field="per_pack">Price per pack</th><th data-field="back_net">Return</th><th data-field="chg_3m">3 months</th><th data-field="chg_12m">12 months</th></tr></thead>
 <tbody data-draw="packs"></tbody></table></div>
@@ -76,12 +80,12 @@
 <p class="mut">What one Near Mint copy of every card costs, in every version TCGplayer lists, including reverse holos and secret rares. Free price records start in February 2024, so earlier years are not shown.</p>
 <div class="ctl">
 <label for="mser">Released<select id="mser" class="dash-select"><option value="">All</option><option value="2017-2019">2017 to 2019</option><option value="2020-2022">2020 to 2022</option><option value="2023-2024">2023 to 2024</option><option value="2025-2099">2025 on</option></select></label>
-<label for="msord">Order by<select id="msord" class="dash-select"><option value="value">Highest cost</option><option value="low">Lowest cost</option><option value="chg_3m">Three-month change</option><option value="chg_12m">12-month change</option><option value="chg_all">Change since first price</option><option value="released">Newest</option></select></label>
 <label for="msset">Chart<select id="msset" class="dash-select" data-draw="msset" data-source="masters"></select></label>
 </div>
 <div class="ch" data-draw="msline" data-source="master_months"></div>
+<p class="mut">Click a column heading to sort by it. Click again to reverse, and once more to go back to the usual order.</p>
 <div class="sc"><table data-source="masters" data-row-key="set">
-<thead><tr><th data-field="set">Set</th><th data-field="value">Cost now</th><th data-field="versions">Cards and versions</th><th data-field="chg_3m">3 months</th><th data-field="chg_12m">12 months</th><th data-field="chg_all">Since first price</th><th data-field="top_price">Top card</th><th data-field="top_share">Top card’s share</th></tr></thead>
+<thead><tr><th data-field="set">Set</th><th data-field="released">Released</th><th data-field="value">Cost now</th><th data-field="versions">Cards and versions</th><th data-field="chg_3m">3 months</th><th data-field="chg_12m">12 months</th><th data-field="chg_all">Since first price</th><th data-field="top_price">Top card</th><th data-field="top_share">Top card’s share</th></tr></thead>
 <tbody data-draw="msrows"></tbody></table></div>
 <p class="mut">Changes compare only versions priced on both dates. Prices from a set’s first 60 days are left out. Fees and postage would take a large share if you sold a set card by card.</p>
 </section>
@@ -108,16 +112,23 @@ one('flips','flips',v=>v);one('holds','holds',v=>v);one('d0','first_start',mth);
 one('c30','chg_30d',v=>pct(v,1));one('c90','chg_90d',v=>pct(v,1));one('ltn','last_top_net',v=>pct(v,1));one('be','breakeven_20',v=>pct(v,1));
 one('asof','as_of',v=>d3.utcFormat('%B %-d, %Y')(new Date(v)));
 const val=id=>{const e=document.getElementById(id);return e?e.value:''};
+const none=v=>v===''||v==null,srt={},LOW=['card','product','set','market','pay_up_to','rise_needed','days_per_sale','price','low','per_pack'],usual={rows:()=>val('lst')==='hold'?{f:'score',d:-1}:null,packs:()=>null,msrows:()=>({f:'value',d:-1})};
+const order=n=>srt[n]||usual[n](),iso=v=>v instanceof Date?v.toISOString().slice(0,10):String(v).slice(0,10);
+const cmp=o=>(a,b)=>{const x=a[o.f],y=b[o.f];return none(x)-none(y)||(none(x)?0:o.d*(o.f==='released'?iso(x).localeCompare(iso(y)):['card','product','set'].includes(o.f)?String(x).replace(/^[A-Z0-9]+: /,'').localeCompare(String(y).replace(/^[A-Z0-9]+: /,''),'en',{numeric:true}):x-y))};
+const arrows=n=>document.querySelectorAll('[data-draw="'+n+'"]').forEach(e=>{const o=order(n);e.closest('table').querySelectorAll('thead th').forEach(h=>{const on=o&&o.f===h.dataset.field,i=h.querySelector('button span');if(i)i.textContent=on?(o.d>0?'▲':'▼'):'↕\uFE0E';if(on)h.setAttribute('aria-sort',o.d>0?'ascending':'descending');else h.removeAttribute('aria-sort')})});
+for(const n of['rows','packs','msrows'])document.querySelectorAll('[data-draw="'+n+'"]').forEach(e=>e.closest('table').querySelectorAll('thead th').forEach(h=>{const f=h.dataset.field,b=document.createElement('button'),i=document.createElement('span');b.type='button';i.setAttribute('aria-hidden','true');b.append(h.textContent,i);h.replaceChildren(b);
+ b.addEventListener('click',()=>{const o=order(n),d=LOW.includes(f)?1:-1;srt[n]=!o||o.f!==f?{f,d}:o.d===d?{f,d:-d}:null;if(n==='packs')shown=60;dash.draw(n)})}));
+let shown=60;
 dash.draw('mon',el=>{const s=dash.data('picks'),old=el.value;const names=s.status==='ok'?[...new Set(s.data.map(r=>r.pokemon).filter(Boolean))].sort():[];
  const g=document.createElement('optgroup');g.label='One Pokémon';g.append(...names.map(n=>new Option(n)));el.replaceChildren(new Option('All cards',''),new Option('Top 25 Pokémon','top25'),g);el.value=old==='top25'||names.includes(old)?old:''});
 document.querySelectorAll('#fnd,#cap').forEach(e=>e.addEventListener('input',()=>dash.draw('rows')));
-for(const id of['lst','mon','era','ord'])document.querySelectorAll('#'+id).forEach(e=>e.addEventListener('change',()=>dash.draw('rows')));
+for(const id of['lst','mon','era'])document.querySelectorAll('#'+id).forEach(e=>e.addEventListener('change',()=>dash.draw('rows')));
 let hits=0;
 dash.draw('cnt',el=>{el.textContent=hits.toLocaleString('en-US')+(hits===1?' card matches.':' cards match.')});
-dash.draw('rows',el=>{const s=dash.data('picks');
+dash.draw('rows',el=>{const s=dash.data('picks');arrows('rows');
  if(s.status!=='ok'){el.replaceChildren();if(s.status==='error'){const c=el.insertRow().insertCell();c.colSpan=9;c.textContent='The buy list could not be loaded.'}return}
- const S=dash.data('summary'),bud=S.status==='ok'&&S.data[0]?+S.data[0].budget:0,big=v=>'$'+Math.round(v).toLocaleString('en-US'),m=val('mon'),q=val('fnd').trim().toLowerCase(),er=val('era'),hi=+val('cap')||0,o=val('ord')||'best',L=val('lst')||'flip';
- const all=s.data.filter(r=>r.list===L&&(!m||(m==='top25'?!!r.pokemon:r.pokemon===m))&&(!q||(r.card+' '+r.set+' '+r.num).toLowerCase().includes(q))&&(!er||r.era===er)&&(!hi||+r.market<hi)).sort((a,b)=>o==='best'?(L==='flip'?0:b.score-a.score):o==='market'||o==='days_per_sale'?(a[o]===''?999:a[o])-(b[o]===''?999:b[o]):b[o]-a[o]);
+ const S=dash.data('summary'),bud=S.status==='ok'&&S.data[0]?+S.data[0].budget:0,big=v=>'$'+Math.round(v).toLocaleString('en-US'),m=val('mon'),q=val('fnd').trim().toLowerCase(),er=val('era'),hi=+val('cap')||0,o=order('rows'),L=val('lst')||'flip';
+ const all=s.data.filter(r=>r.list===L&&(!m||(m==='top25'?!!r.pokemon:r.pokemon===m))&&(!q||(r.card+' '+r.set+' '+r.num).toLowerCase().includes(q))&&(!er||r.era===er)&&(!hi||+r.market<hi));if(o)all.sort(cmp(o));
  hits=all.length;dash.draw('cnt');const rows=all.slice(0,40);
  el.replaceChildren(...rows.map(r=>{const tr=document.createElement('tr');tr.dataset.key=r.key;
   const c=tr.insertCell(),a=document.createElement('a'),sm=document.createElement('small');a.textContent=r.card;if(/^https:\/\//.test(r.url)){a.href=r.url;a.target='_blank';a.rel='noopener'}
@@ -125,8 +136,8 @@ dash.draw('rows',el=>{const s=dash.data('picks');
   for(const[f,fn]of[['market',usd],['pay_up_to',usd],['profit',usd],['rise_needed',v=>v===''||v==null?'—':pct(v,1)],['days_per_sale',days],['chg_3m',v=>pct(v,1)],['chg_12m',v=>pct(v,1)],['score',v=>v===''||v==null?'—':Math.round(+v)]]){const d=tr.insertCell();d.textContent=fn(r[f]);if(f.startsWith('chg')&&r[f]!=='')d.className=+r[f]>=0?'up':'dn'}
   return tr}));
  if(!rows.length){const c=el.insertRow().insertCell();c.colSpan=9;c.textContent='No cards match these filters.'}});
-let shown=60;
-const redraw=()=>{shown=60;dash.draw('packs')},short=n=>n.replace(/^[A-Z0-9]+: /,''),none=v=>v===''||v==null;
+const redraw=()=>{shown=60;dash.draw('packs')},short=n=>n.replace(/^[A-Z0-9]+: /,'');
+document.querySelectorAll('#pord').forEach(e=>e.addEventListener('change',()=>{srt.packs=null}));
 for(const id of['pset','ptype','pera','pord'])document.querySelectorAll('#'+id).forEach(e=>e.addEventListener('change',redraw));
 document.querySelectorAll('#pmore').forEach(e=>e.addEventListener('click',()=>{shown+=100;dash.draw('packs')}));
 const fill=(name,all,get)=>dash.draw(name,el=>{const s=dash.data('products'),old=el.value,v=s.status==='ok'?get(s.data):[];el.replaceChildren(new Option(all,''),...v.map(([k,l])=>new Option(l,k)));el.value=v.some(x=>x[0]===old)?old:''});
@@ -134,11 +145,11 @@ fill('pset','All sets',d=>[...new Set(d.map(r=>r.set))].map(k=>[k,short(k)]).sor
 fill('ptype','All products',d=>[...new Map(d.map(r=>[r.type,+r.rank]))].sort((a,b)=>a[1]-b[1]).map(([k])=>[k,k]));
 let found=[0,0];
 dash.draw('pcnt',el=>{el.textContent=found[1]?`Showing ${found[0].toLocaleString('en-US')} of ${found[1].toLocaleString('en-US')} products.`:''});
-dash.draw('packs',el=>{const s=dash.data('products');
+dash.draw('packs',el=>{const s=dash.data('products');arrows('packs');
  if(s.status!=='ok'){el.replaceChildren();if(s.status==='error'){const c=el.insertRow().insertCell();c.colSpan=8;c.textContent='The product list could not be loaded.'}return}
- const G=dash.data('sets'),info=new Map(G.status==='ok'?G.data.map(r=>[r.set,r]):[]),st=val('pset'),ty=val('ptype'),e=val('pera'),o=val('pord')||'set',by=o==='set'||o==='old',loose=r=>r.set==='Not from one set';
+ const G=dash.data('sets'),info=new Map(G.status==='ok'?G.data.map(r=>[r.set,r]):[]),st=val('pset'),ty=val('ptype'),e=val('pera'),o=val('pord'),so=order('packs'),by=!so,loose=r=>r.set==='Not from one set';
  const all=s.data.filter(r=>(!st||r.set===st)&&(!ty||r.type===ty)&&(!e||(r.era===e&&!loose(r))));
- all.sort((a,b)=>by?loose(a)-loose(b)||(o==='old'?1:-1)*String(a.released).localeCompare(String(b.released))||a.set.localeCompare(b.set)||a.rank-b.rank||b.price-a.price:none(a[o])-none(b[o])||(o==='price'?a[o]-b[o]:b[o]-a[o]));
+ all.sort((a,b)=>by?loose(a)-loose(b)||(o==='old'?1:-1)*String(a.released).localeCompare(String(b.released))||a.set.localeCompare(b.set)||a.rank-b.rank||b.price-a.price:cmp(so)(a,b));
  const rows=all.slice(0,shown),big=v=>'$'+Math.round(+v).toLocaleString('en-US'),nul=f=>v=>none(v)?'—':f(v),out=[];let last=null;
  for(const r of rows){const g=info.get(r.set);
   if(by&&r.set!==last){last=r.set;const h=document.createElement('tr'),c=document.createElement('th'),sm=document.createElement('small');h.className='grp';c.colSpan=8;c.scope='colgroup';
@@ -154,13 +165,13 @@ dash.draw('packs',el=>{const s=dash.data('products');
 const tip=box=>box.append('div').attr('class','tip').style('display','none');
 const place=(t,x,y,w)=>t.style('display',null).style('left',Math.max(0,Math.min(x+12,w-192))+'px').style('top',Math.max(0,y-60)+'px');
 const mdraw=()=>{dash.draw('msrows')};
-for(const id of['mser','msord'])document.querySelectorAll('#'+id).forEach(e=>e.addEventListener('change',mdraw));
+for(const id of['mser'])document.querySelectorAll('#'+id).forEach(e=>e.addEventListener('change',mdraw));
 document.querySelectorAll('#msset').forEach(e=>e.addEventListener('change',()=>dash.draw('msline')));
-dash.draw('msrows',el=>{const s=dash.data('masters');
- if(s.status!=='ok'){el.replaceChildren();if(s.status==='error'){const c=el.insertRow().insertCell();c.colSpan=8;c.textContent='The master set list could not be loaded.'}return}
- const[y0,y1]=(val('mser')||'0-9999').split('-').map(Number),o=val('msord')||'value',big=v=>'$'+Math.round(+v).toLocaleString('en-US'),yr=r=>+String(r.released instanceof Date?r.released.toISOString():r.released).slice(0,4),iso=v=>v instanceof Date?v.toISOString().slice(0,10):String(v).slice(0,10);
- const rows=s.data.filter(r=>yr(r)>=y0&&yr(r)<=y1).sort((a,b)=>o==='value'?b.value-a.value:o==='low'?a.value-b.value:o==='released'?iso(b.released).localeCompare(iso(a.released)):none(a[o])-none(b[o])||b[o]-a[o]);
- el.replaceChildren(...rows.map(r=>{const tr=document.createElement('tr');tr.dataset.key=r.set;const c=tr.insertCell(),b=document.createElement('span'),sm=document.createElement('small');b.textContent=short(r.set);sm.textContent=yr(r);c.append(b,sm);
+dash.draw('msrows',el=>{const s=dash.data('masters');arrows('msrows');
+ if(s.status!=='ok'){el.replaceChildren();if(s.status==='error'){const c=el.insertRow().insertCell();c.colSpan=9;c.textContent='The master set list could not be loaded.'}return}
+ const[y0,y1]=(val('mser')||'0-9999').split('-').map(Number),big=v=>'$'+Math.round(+v).toLocaleString('en-US'),yr=r=>+String(r.released instanceof Date?r.released.toISOString():r.released).slice(0,4);
+ const rows=s.data.filter(r=>yr(r)>=y0&&yr(r)<=y1).sort(cmp(order('msrows')));
+ el.replaceChildren(...rows.map(r=>{const tr=document.createElement('tr');tr.dataset.key=r.set;const c=tr.insertCell(),b=document.createElement('span'),rel=tr.insertCell();b.textContent=short(r.set);rel.textContent=yr(r);c.append(b);
   for(const[f,fn]of[['value',big],['versions',v=>+v],['chg_3m',v=>pct(v,1)],['chg_12m',v=>pct(v,1)],['chg_all',v=>pct(v,1)],['top_price',big],['top_share',v=>pct(v)]]){const d=tr.insertCell();d.textContent=fn(r[f]);
    if(f==='top_price'||f==='chg_all'&&!none(r.since)){const x=document.createElement('small');x.textContent=f==='top_price'?r.top_card:d3.utcFormat('%b %Y')(new Date(r.since));if(f==='top_price'){x.style.whiteSpace='normal';x.style.minWidth='120px'}d.append(x)}
    if(f.startsWith('chg')&&!none(r[f]))d.className=+r[f]>=0?'up':'dn'}
