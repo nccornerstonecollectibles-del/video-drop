@@ -1,0 +1,9 @@
+data/*
+!data/history/
+!data/months/
+.claude/settings.local.json
+__pycache__/
+.pytest_cache/
+.env
+ledger.db
+page.db

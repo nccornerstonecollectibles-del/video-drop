@@ -1,0 +1,196 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+.cs{display:grid;gap:var(--cds-gap-xl);color:var(--color-fg);font-family:var(--font-anthropic-sans)}
+.cs h1{font:400 clamp(30px,5vw,46px)/1.08 var(--font-anthropic-serif);margin:0 0 10px}
+.cs h2{font-size:20px;margin:0 0 6px;font-weight:var(--cds-font-weight-medium)}
+.cs p{margin:0 0 12px;max-width:70ch;line-height:1.5}
+.cs .mut{color:var(--color-fg-muted);font-size:14px}
+.cs .kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--cds-gap-md)}
+.cs .kp>div,.cs .cd{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);min-width:0}
+.cs .kp b{display:block;font:400 32px/1.1 var(--font-anthropic-serif);margin-bottom:6px}
+.cs .two{display:grid;align-items:start;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:var(--cds-gap-md)}
+.cs .ctl{display:flex;flex-wrap:wrap;gap:10px 16px;margin-bottom:12px;align-items:end}
+.cs .ctl label{display:grid;gap:4px;font-size:14px;color:var(--color-fg-muted)}
+.cs .sc{overflow-x:auto}
+.cs table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+.cs th,.cs td{text-align:right;padding:9px 10px;border-bottom:1px solid var(--color-border-line);white-space:nowrap}
+.cs th:first-child,.cs td:first-child{text-align:left;white-space:normal;min-width:190px}
+.cs th{color:var(--color-fg-muted);font-weight:var(--cds-font-weight-medium)}
+.cs td a{color:inherit;font-weight:var(--cds-font-weight-medium)}
+.cs td small{display:block;color:var(--color-fg-muted)}
+.cs tr.grp th{text-align:left;white-space:normal;padding-top:22px;color:var(--color-fg);font-size:15px;font-weight:var(--cds-font-weight-medium)}
+.cs .ctl label{max-width:100%}.cs .ctl select{max-width:min(330px,calc(100vw - 96px))}
+.cs tr.grp small{display:block;max-width:min(70ch,calc(100vw - 110px));color:var(--color-fg-muted);font-weight:400}
+.cs .up{color:var(--color-ok)}.cs .dn{color:var(--color-bad)}
+.cs .ch{position:relative;min-height:260px}
+.cs .ch text{fill:var(--cds-text-secondary);font:var(--cds-font-size-caption) var(--font-anthropic-sans)}
+.cs .tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:8px;padding:8px 10px;font-size:13px;color:var(--color-fg);width:190px}
+</style>
+<div class="cs">
+<header>
+<h1>Pokémon cards worth hunting</h1>
+<p><b data-draw="flips" data-source="summary" data-field="flips">—</b> cards can be resold at once for a profit if you buy at or under the listed price. Another <b data-draw="holds" data-source="summary" data-field="holds">—</b> need their price to rise first.</p>
+<p>Typical six-month change: <b data-draw="a0" data-source="summary" data-field="first_all">—</b> for cards bought in <span data-draw="d0" data-source="summary" data-field="first_start">—</span>, <b data-draw="a1" data-source="summary" data-field="last_all">—</b> for cards bought in <span data-draw="d1" data-source="summary" data-field="last_start">—</span>.</p>
+<p class="mut">TCGplayer prices to <span data-draw="asof" data-source="summary" data-field="as_of">—</span>. Past prices do not promise future gains.</p>
+</header>
+<section class="kp" id="key-numbers">
+<div><b data-draw="c30" data-source="summary" data-field="chg_30d">—</b>typical price change of cards worth $4 or more in the last 30 days</div>
+<div><b data-draw="c90" data-source="summary" data-field="chg_90d">—</b>typical price change in the last 90 days</div>
+<div><b data-draw="ltn" data-source="summary" data-field="last_top_net">—</b>typical result after selling costs for top-ranked cards in the latest six-month test, bought at full market price</div>
+<div><b data-draw="be" data-source="summary" data-field="breakeven_20">—</b>rise a $20 card needs to break even if you pay full market price</div>
+</section>
+<section class="cd" id="buy-list" data-embeddable>
+<h2>Buy list</h2>
+<p class="mut">“Flip now” cards clear at least $5 after selling costs at today’s price if you pay no more than “Pay up to”. “Hold” cards must rise by “Rise needed” before they clear $5. Prices are for Near Mint copies, and a sudden price jump is ignored until it lasts. “Days per sale” is how often a copy sells, estimated from how often its price moves day to day. Cards that sell less than about once every five days are left off.</p>
+<div class="ctl">
+<label for="lst">List<select id="lst" class="dash-select"><option value="flip">Flip now</option><option value="hold">Hold</option></select></label>
+<label for="mon">Cards<select id="mon" class="dash-select" data-draw="mon" data-source="picks"></select></label>
+<label for="era">Era<select id="era" class="dash-select"><option value="">All eras</option><option value="vintage">Vintage, to early 2003</option><option value="mid">Mid era, 2003 to 2016</option><option value="modern">Modern, 2017 on</option></select></label>
+<label for="cap">Price range<select id="cap" class="dash-select"><option value="">Any price</option><option value="0-10">Under $10</option><option value="10-25">$10 to $25</option><option value="25-50">$25 to $50</option><option value="50-100">$50 to $100</option><option value="100-250">$100 to $250</option><option value="250-500">$250 to $500</option><option value="500-">$500 and up</option></select></label>
+<label for="fnd">Search<input id="fnd" type="search" class="dash-select" placeholder="Card, set or number" autocomplete="off"></label>
+<label for="ord">Order by<select id="ord" class="dash-select"><option value="best">Best first</option><option value="days_per_sale">Fastest selling</option><option value="market">Lowest price</option><option value="chg_3m">Three-month change</option></select></label>
+</div>
+<div class="sc"><table data-source="picks" data-row-key="key">
+<thead><tr><th data-field="card">Card</th><th data-field="market">Market</th><th data-field="pay_up_to">Pay up to</th><th data-field="profit">Profit now</th><th data-field="rise_needed">Rise needed</th><th data-field="days_per_sale">Days per sale</th><th data-field="chg_3m">3 months</th><th data-field="chg_12m">12 months</th><th data-field="score">Growth score</th></tr></thead>
+<tbody data-draw="rows"></tbody></table></div>
+<p class="mut"><span data-draw="cnt" data-source="picks" data-field="card">—</span> Showing up to 40 cards. Cards under $4 are left out because fees and postage take everything. Links open TCGplayer.</p>
+</section>
+<section class="cd" id="packs" data-embeddable>
+<h2>Unopened products by set</h2>
+<p class="mut">Every unopened product has its own row and its own price, grouped under its set. “Return” is the average resale value of the cards inside, after selling costs, as a share of what that product costs. Under 100% loses money.</p>
+<div class="ctl">
+<label for="pset">Set<select id="pset" class="dash-select" data-draw="pset" data-source="products"></select></label>
+<label for="ptype">Product<select id="ptype" class="dash-select" data-draw="ptype" data-source="products"></select></label>
+<label for="pera">Era<select id="pera" class="dash-select"><option value="">All eras</option><option value="vintage">Vintage, to early 2003</option><option value="mid">Mid era, 2003 to 2016</option><option value="modern">Modern, 2017 on</option></select></label>
+<label for="pord">Order by<select id="pord" class="dash-select"><option value="set">Set, newest first</option><option value="old">Set, oldest first</option><option value="price">Lowest price</option><option value="chg_12m">12-month change</option><option value="chg_3m">Three-month change</option><option value="back_net">Best return</option></select></label>
+</div>
+<div class="sc"><table data-source="products" data-row-key="pid">
+<thead><tr><th data-field="product">Product</th><th data-field="price">Price</th><th data-field="low">Lowest listing</th><th data-field="packs">Packs inside</th><th data-field="per_pack">Price per pack</th><th data-field="back_net">Return</th><th data-field="chg_3m">3 months</th><th data-field="chg_12m">12 months</th></tr></thead>
+<tbody data-draw="packs"></tbody></table></div>
+<p class="mut"><span data-draw="pcnt" data-source="products" data-field="product">—</span> <button id="pmore" type="button" class="dash-button" hidden>Show more</button></p>
+<p class="mut">Packs inside is shown only where every product of that type holds the same number. Return is shown only for products that are nothing but packs, in sets where opened packs have been counted. Price per pack gives no credit for promo cards in blisters. † Too low: some valuable cards in the set have no measured odds. ‡ Odds estimated from similar sets. Cases and display boxes are left out. Older boxes rarely sell, so their price can be an old sale: compare it with the lowest listing.</p>
+</section>
+<section class="cd" id="masters" data-embeddable>
+<h2>Master sets from the last ten years</h2>
+<p class="mut">What one Near Mint copy of every card costs, in every version TCGplayer lists, including reverse holos and secret rares. Free price records start in February 2024, so earlier years are not shown.</p>
+<div class="ctl">
+<label for="mser">Released<select id="mser" class="dash-select"><option value="">All</option><option value="2017-2019">2017 to 2019</option><option value="2020-2022">2020 to 2022</option><option value="2023-2024">2023 to 2024</option><option value="2025-2099">2025 on</option></select></label>
+<label for="msord">Order by<select id="msord" class="dash-select"><option value="value">Highest cost</option><option value="low">Lowest cost</option><option value="chg_3m">Three-month change</option><option value="chg_12m">12-month change</option><option value="chg_all">Change since first price</option><option value="released">Newest</option></select></label>
+<label for="msset">Chart<select id="msset" class="dash-select" data-draw="msset" data-source="masters"></select></label>
+</div>
+<div class="ch" data-draw="msline" data-source="master_months"></div>
+<div class="sc"><table data-source="masters" data-row-key="set">
+<thead><tr><th data-field="set">Set</th><th data-field="value">Cost now</th><th data-field="versions">Cards and versions</th><th data-field="chg_3m">3 months</th><th data-field="chg_12m">12 months</th><th data-field="chg_all">Since first price</th><th data-field="top_price">Top card</th><th data-field="top_share">Top card’s share</th></tr></thead>
+<tbody data-draw="msrows"></tbody></table></div>
+<p class="mut">Changes compare only versions priced on both dates. Prices from a set’s first 60 days are left out. Fees and postage would take a large share if you sold a set card by card.</p>
+</section>
+<div class="two">
+<section class="cd" id="backtest" data-embeddable>
+<h2>Did the ranking work before?</h2>
+<p class="mut">Typical price change over the next six months, by start date. Each ranking used only what was known on that date.</p>
+<div class="ch" data-draw="bt" data-source="backtest"></div>
+</section>
+<section class="cd" id="by-pokemon" data-embeddable>
+<h2>Which Pokémon have risen most?</h2>
+<p class="mut">Typical 12-month change of cards that passed the checks a year ago, where at least five did.</p>
+<div class="ch" data-draw="pk" data-source="pokemon"></div>
+</section>
+</div>
+</div>
+<script>
+{
+const pct=(v,s)=>v===''||v==null?'—':(s&&+v>0?'+':'')+Math.round(+v*100)+'%',usd=v=>'$'+(+v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const days=v=>v===''||v==null?'—':(+v).toFixed(+v<10?1:0);
+const one=(name,field,f)=>dash.draw(name,el=>{const s=dash.data('summary');el.textContent=s.status==='ok'&&s.data[0]?f(s.data[0][field]):'—'});
+const mth=v=>d3.utcFormat('%B %Y')(new Date(v));
+one('flips','flips',v=>v);one('holds','holds',v=>v);one('d0','first_start',mth);one('d1','last_start',mth);one('a0','first_all',v=>pct(v,1));one('a1','last_all',v=>pct(v,1));
+one('c30','chg_30d',v=>pct(v,1));one('c90','chg_90d',v=>pct(v,1));one('ltn','last_top_net',v=>pct(v,1));one('be','breakeven_20',v=>pct(v,1));
+one('asof','as_of',v=>d3.utcFormat('%B %-d, %Y')(new Date(v)));
+const val=id=>{const e=document.getElementById(id);return e?e.value:''};
+dash.draw('mon',el=>{const s=dash.data('picks'),old=el.value;const names=s.status==='ok'?[...new Set(s.data.map(r=>r.pokemon).filter(Boolean))].sort():[];
+ const g=document.createElement('optgroup');g.label='One Pokémon';g.append(...names.map(n=>new Option(n)));el.replaceChildren(new Option('All cards',''),new Option('Top 25 Pokémon','top25'),g);el.value=old==='top25'||names.includes(old)?old:''});
+document.querySelectorAll('#fnd').forEach(e=>e.addEventListener('input',()=>dash.draw('rows')));
+for(const id of['lst','mon','era','cap','ord'])document.querySelectorAll('#'+id).forEach(e=>e.addEventListener('change',()=>dash.draw('rows')));
+let hits=0;
+dash.draw('cnt',el=>{el.textContent=hits.toLocaleString('en-US')+(hits===1?' card matches.':' cards match.')});
+dash.draw('rows',el=>{const s=dash.data('picks');
+ if(s.status!=='ok'){el.replaceChildren();if(s.status==='error'){const c=el.insertRow().insertCell();c.colSpan=9;c.textContent='The buy list could not be loaded.'}return}
+ const S=dash.data('summary'),bud=S.status==='ok'&&S.data[0]?+S.data[0].budget:0,big=v=>'$'+Math.round(v).toLocaleString('en-US'),m=val('mon'),q=val('fnd').trim().toLowerCase(),er=val('era'),[lo,hi]=(val('cap')||'0-').split('-').map(Number),o=val('ord')||'best',L=val('lst')||'flip';
+ const all=s.data.filter(r=>r.list===L&&(!m||(m==='top25'?!!r.pokemon:r.pokemon===m))&&(!q||(r.card+' '+r.set+' '+r.num).toLowerCase().includes(q))&&(!er||r.era===er)&&+r.market>=lo&&(!hi||+r.market<hi)).sort((a,b)=>o==='best'?(L==='flip'?0:b.score-a.score):o==='market'||o==='days_per_sale'?(a[o]===''?999:a[o])-(b[o]===''?999:b[o]):b[o]-a[o]);
+ hits=all.length;dash.draw('cnt');const rows=all.slice(0,40);
+ el.replaceChildren(...rows.map(r=>{const tr=document.createElement('tr');tr.dataset.key=r.key;
+  const c=tr.insertCell(),a=document.createElement('a'),sm=document.createElement('small');a.textContent=r.card;if(/^https:\/\//.test(r.url)){a.href=r.url;a.target='_blank';a.rel='noopener'}
+  sm.textContent=r.set+' · '+r.num+' · '+r.print+(bud&&+r.pay_up_to>bud?' · over your '+big(bud)+' limit per buy':'');c.append(a,sm);
+  for(const[f,fn]of[['market',usd],['pay_up_to',usd],['profit',usd],['rise_needed',v=>v===''||v==null?'—':pct(v,1)],['days_per_sale',days],['chg_3m',v=>pct(v,1)],['chg_12m',v=>pct(v,1)],['score',v=>v===''||v==null?'—':Math.round(+v)]]){const d=tr.insertCell();d.textContent=fn(r[f]);if(f.startsWith('chg')&&r[f]!=='')d.className=+r[f]>=0?'up':'dn'}
+  return tr}));
+ if(!rows.length){const c=el.insertRow().insertCell();c.colSpan=9;c.textContent='No cards match these filters.'}});
+let shown=60;
+const redraw=()=>{shown=60;dash.draw('packs')},short=n=>n.replace(/^[A-Z0-9]+: /,''),none=v=>v===''||v==null;
+for(const id of['pset','ptype','pera','pord'])document.querySelectorAll('#'+id).forEach(e=>e.addEventListener('change',redraw));
+document.querySelectorAll('#pmore').forEach(e=>e.addEventListener('click',()=>{shown+=100;dash.draw('packs')}));
+const fill=(name,all,get)=>dash.draw(name,el=>{const s=dash.data('products'),old=el.value,v=s.status==='ok'?get(s.data):[];el.replaceChildren(new Option(all,''),...v.map(([k,l])=>new Option(l,k)));el.value=v.some(x=>x[0]===old)?old:''});
+fill('pset','All sets',d=>[...new Set(d.map(r=>r.set))].map(k=>[k,short(k)]).sort((a,b)=>a[1].localeCompare(b[1])));
+fill('ptype','All products',d=>[...new Map(d.map(r=>[r.type,+r.rank]))].sort((a,b)=>a[1]-b[1]).map(([k])=>[k,k]));
+let found=[0,0];
+dash.draw('pcnt',el=>{el.textContent=found[1]?`Showing ${found[0].toLocaleString('en-US')} of ${found[1].toLocaleString('en-US')} products.`:''});
+dash.draw('packs',el=>{const s=dash.data('products');
+ if(s.status!=='ok'){el.replaceChildren();if(s.status==='error'){const c=el.insertRow().insertCell();c.colSpan=8;c.textContent='The product list could not be loaded.'}return}
+ const G=dash.data('sets'),info=new Map(G.status==='ok'?G.data.map(r=>[r.set,r]):[]),st=val('pset'),ty=val('ptype'),e=val('pera'),o=val('pord')||'set',by=o==='set'||o==='old',loose=r=>r.set==='Not from one set';
+ const all=s.data.filter(r=>(!st||r.set===st)&&(!ty||r.type===ty)&&(!e||(r.era===e&&!loose(r))));
+ all.sort((a,b)=>by?loose(a)-loose(b)||(o==='old'?1:-1)*String(a.released).localeCompare(String(b.released))||a.set.localeCompare(b.set)||a.rank-b.rank||b.price-a.price:none(a[o])-none(b[o])||(o==='price'?a[o]-b[o]:b[o]-a[o]));
+ const rows=all.slice(0,shown),big=v=>'$'+Math.round(+v).toLocaleString('en-US'),nul=f=>v=>none(v)?'—':f(v),out=[];let last=null;
+ for(const r of rows){const g=info.get(r.set);
+  if(by&&r.set!==last){last=r.set;const h=document.createElement('tr'),c=document.createElement('th'),sm=document.createElement('small');h.className='grp';c.colSpan=8;c.scope='colgroup';
+   c.append(short(r.set)+(loose(r)?'':' · '+String(r.released).slice(0,4)));
+   if(g){sm.textContent='One of every card: '+big(g.singles)+' · Top card: '+g.top_card+', '+big(g.top_price)+(none(g.top_one_in)?'':', 1 in '+Math.round(+g.top_one_in).toLocaleString('en-US')+' packs');c.append(sm)}
+   h.append(c);out.push(h)}
+  const tr=document.createElement('tr');tr.dataset.key=r.pid;const c=tr.insertCell(),a=document.createElement('a'),sm=document.createElement('small');a.textContent=r.product;if(/^https:\/\//.test(r.url)){a.href=r.url;a.target='_blank';a.rel='noopener'}
+  sm.textContent=by?r.type:r.type+' · '+short(r.set);c.append(a,sm);
+  for(const[f,fn]of[['price',usd],['low',nul(usd)],['packs',nul(v=>+v)],['per_pack',nul(usd)],['back_net',nul(v=>pct(v)+(g&&g.note==='undercounts'?' †':g&&g.note?' ‡':''))],['chg_3m',v=>pct(v,1)],['chg_12m',v=>pct(v,1)]]){const d=tr.insertCell();d.textContent=fn(r[f]);if(f.startsWith('chg')&&!none(r[f]))d.className=+r[f]>=0?'up':'dn'}
+  out.push(tr)}
+ el.replaceChildren(...out);if(!rows.length){const c=el.insertRow().insertCell();c.colSpan=8;c.textContent='No products match these filters.'}
+ found=[rows.length,all.length];dash.draw('pcnt');document.querySelectorAll('#pmore').forEach(b=>{b.hidden=rows.length>=all.length})});
+const tip=box=>box.append('div').attr('class','tip').style('display','none');
+const place=(t,x,y,w)=>t.style('display',null).style('left',Math.max(0,Math.min(x+12,w-192))+'px').style('top',Math.max(0,y-60)+'px');
+const mdraw=()=>{dash.draw('msrows')};
+for(const id of['mser','msord'])document.querySelectorAll('#'+id).forEach(e=>e.addEventListener('change',mdraw));
+document.querySelectorAll('#msset').forEach(e=>e.addEventListener('change',()=>dash.draw('msline')));
+dash.draw('msrows',el=>{const s=dash.data('masters');
+ if(s.status!=='ok'){el.replaceChildren();if(s.status==='error'){const c=el.insertRow().insertCell();c.colSpan=8;c.textContent='The master set list could not be loaded.'}return}
+ const[y0,y1]=(val('mser')||'0-9999').split('-').map(Number),o=val('msord')||'value',big=v=>'$'+Math.round(+v).toLocaleString('en-US'),yr=r=>+String(r.released instanceof Date?r.released.toISOString():r.released).slice(0,4),iso=v=>v instanceof Date?v.toISOString().slice(0,10):String(v).slice(0,10);
+ const rows=s.data.filter(r=>yr(r)>=y0&&yr(r)<=y1).sort((a,b)=>o==='value'?b.value-a.value:o==='low'?a.value-b.value:o==='released'?iso(b.released).localeCompare(iso(a.released)):none(a[o])-none(b[o])||b[o]-a[o]);
+ el.replaceChildren(...rows.map(r=>{const tr=document.createElement('tr');tr.dataset.key=r.set;const c=tr.insertCell(),b=document.createElement('span'),sm=document.createElement('small');b.textContent=short(r.set);sm.textContent=yr(r);c.append(b,sm);
+  for(const[f,fn]of[['value',big],['versions',v=>+v],['chg_3m',v=>pct(v,1)],['chg_12m',v=>pct(v,1)],['chg_all',v=>pct(v,1)],['top_price',big],['top_share',v=>pct(v)]]){const d=tr.insertCell();d.textContent=fn(r[f]);
+   if(f==='top_price'||f==='chg_all'&&!none(r.since)){const x=document.createElement('small');x.textContent=f==='top_price'?r.top_card:d3.utcFormat('%b %Y')(new Date(r.since));if(f==='top_price'){x.style.whiteSpace='normal';x.style.minWidth='120px'}d.append(x)}
+   if(f.startsWith('chg')&&!none(r[f]))d.className=+r[f]>=0?'up':'dn'}
+  return tr}))});
+dash.draw('msline',el=>{const s=dash.data('master_months');el.replaceChildren();if(s.status!=='ok'){if(s.status==='error')el.textContent='The price history could not be loaded.';return}
+ const k=val('msset'),D=s.data.filter(r=>r.set===k).map(r=>({d:new Date(r.day),v:+r.value})).sort((a,b)=>a.d-b.d);if(D.length<2)return;
+ const W=el.clientWidth,H=260,M={l:62,r:16,t:14,b:26},b=d3.select(el),big=v=>'$'+Math.round(v).toLocaleString('en-US');
+ const x=d3.scaleUtc(d3.extent(D,r=>r.d),[M.l,W-M.r]),y=d3.scaleLinear([0,d3.max(D,r=>r.v)],[H-M.b,M.t]).nice();
+ const g=b.append('svg').attr('width',W).attr('height',H).attr('role','img').attr('aria-label',`Master set value of ${short(k)} by month`);
+ for(const v of y.ticks(5)){g.append('line').attr('x1',M.l).attr('x2',W-M.r).attr('y1',y(v)).attr('y2',y(v)).style('stroke',v?'var(--cds-chart-grid)':'var(--cds-chart-axis)');g.append('text').attr('x',M.l-8).attr('y',y(v)+4).attr('text-anchor','end').text(big(v))}
+ for(const v of x.ticks(Math.max(4,Math.floor(W/140))))g.append('text').attr('x',x(v)).attr('y',H-6).attr('text-anchor','middle').text(d3.utcFormat('%b %Y')(v));
+ g.append('path').attr('d',d3.line(r=>x(r.d),r=>y(r.v))(D)).style('fill','none').style('stroke',dash.colors[0]).style('stroke-width',2.5);
+ const t=tip(b);g.on('pointermove',e=>{const[px]=d3.pointer(e),r=D[d3.minIndex(D,r=>Math.abs(x(r.d)-px))];t.text(`${d3.utcFormat('%b %-d, %Y')(r.d)}: ${big(r.v)}`);place(t,x(r.d),y(r.v),W)}).on('pointerleave',()=>t.style('display','none'))});
+dash.draw('msset',el=>{const s=dash.data('masters'),old=el.value,v=s.status==='ok'?s.data.filter(r=>!none(r.chg_all)).map(r=>r.set):[];el.replaceChildren(...[...v].sort((a,b)=>short(a).localeCompare(short(b))).map(k=>new Option(short(k),k)));el.value=v.includes(old)?old:v[0]||'';dash.draw('msline')});
+dash.draw('bt',el=>{const s=dash.data('backtest');el.replaceChildren();if(s.status!=='ok'){if(s.status==='error')el.textContent='The backtest could not be loaded.';return}
+ const D=s.data.map(r=>({d:new Date(r.date),t:+r.top_median,a:+r.all_median})),W=el.clientWidth,H=280,M={l:46,r:78,t:12,b:26},b=d3.select(el);
+ const x=d3.scaleUtc(d3.extent(D,r=>r.d),[M.l,W-M.r]),y=d3.scaleLinear([Math.min(0,d3.min(D,r=>Math.min(r.t,r.a))),d3.max(D,r=>Math.max(r.t,r.a))],[H-M.b,M.t]).nice();
+ const g=b.append('svg').attr('width',W).attr('height',H).attr('role','img').attr('aria-label','Six-month change of top-ranked cards against all cards, by start date');
+ for(const v of y.ticks(5)){g.append('line').attr('x1',M.l).attr('x2',W-M.r).attr('y1',y(v)).attr('y2',y(v)).style('stroke',v?'var(--cds-chart-grid)':'var(--cds-chart-axis)');g.append('text').attr('x',M.l-8).attr('y',y(v)+4).attr('text-anchor','end').text(pct(v,1))}
+ for(const v of x.ticks(Math.max(2,Math.floor(W/130))))g.append('text').attr('x',x(v)).attr('y',H-6).attr('text-anchor','middle').text(d3.utcFormat('%b %Y')(v));
+ const L=D[D.length-1],gap=Math.abs(y(L.t)-y(L.a))<16?(y(L.t)<=y(L.a)?-8:8):0;
+ for(const[k,c,n,o]of[['a','var(--cds-chart-muted)','All cards',-gap],['t',dash.colors[0],'Top fifth',gap]]){g.append('path').attr('d',d3.line(r=>x(r.d),r=>y(r[k]))(D)).style('fill','none').style('stroke',c).style('stroke-width',2.5);g.append('text').attr('x',W-M.r+8).attr('y',y(L[k])+4+o).text(n)}
+ const t=tip(b);g.on('pointermove',e=>{const[px]=d3.pointer(e),r=D[d3.minIndex(D,r=>Math.abs(x(r.d)-px))];t.text(`Bought ${d3.utcFormat('%b %-d, %Y')(r.d)}: top fifth ${pct(r.t,1)}, all cards ${pct(r.a,1)}`);place(t,x(r.d),y(r.t),W)}).on('pointerleave',()=>t.style('display','none'))});
+dash.draw('pk',el=>{const s=dash.data('pokemon');el.replaceChildren();if(s.status!=='ok'){if(s.status==='error')el.textContent='This chart could not be loaded.';return}
+ const D=s.data.map(r=>({n:r.pokemon,v:+r.chg_12m,c:r.cards,p:r.median_price})).sort((a,b)=>b.v-a.v),W=el.clientWidth,h=22,H=D.length*h+4,l=86,b=d3.select(el);
+ const x=d3.scaleLinear([Math.min(0,d3.min(D,r=>r.v)),Math.max(0,d3.max(D,r=>r.v))],[l+(d3.min(D,r=>r.v)<0?44:0),W-48]);
+ const g=b.append('svg').attr('width',W).attr('height',H).attr('role','img').attr('aria-label','Typical 12-month price change by Pokémon'),t=tip(b);
+ D.forEach((r,i)=>{const q=g.append('g').attr('transform',`translate(0,${i*h})`);q.append('rect').attr('width',W).attr('height',h).style('fill','transparent');q.append('text').attr('x',l-8).attr('y',15).attr('text-anchor','end').text(r.n);
+  q.append('rect').attr('x',Math.min(x(0),x(r.v))).attr('y',3).attr('width',Math.abs(x(r.v)-x(0))).attr('height',h-7).attr('rx',2).style('fill',dash.colors[0]);
+  q.append('text').attr('x',x(r.v)+(r.v<0?-5:5)).attr('y',15).attr('text-anchor',r.v<0?'end':'start').text(pct(r.v,1));
+  q.on('pointermove',e=>{const[px,py]=d3.pointer(e,el);t.text(`${r.n}: ${r.c} cards, typical price a year ago ${usd(r.p)}`);place(t,px,py,W)}).on('pointerleave',()=>t.style('display','none'))})});
+}
+</script>
