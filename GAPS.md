@@ -10,7 +10,7 @@
 | Automatic replies to sellers | `page` agent built and tested offline only | See PAGE_PLAN.md |
 | eBay profit sync | Manual ledger; the user has no SortSwift or Shopify | eBay order export (CSV) |
 | Watch supply prices around the clock | Manual price check only | A permitted price source or store sale emails |
-| 30 years of card prices | Archive starts February 2024; saved from late 2024 so far | Backfill adds up to 8 weeks a day; no free source found for earlier prices |
+| 30 years of card prices | Weekly prices saved from July 2024, and one day a month from February 2024 | The free archive was removed (notice seen 2027-01-02), so history now grows only from the daily run; no free source found for earlier prices |
 | Condition from photos | Claude can judge photos sent in chat; not tested | Listing photos |
 | Last 30 Days plugin | Installed; Hacker News works, the Reddit archive returned server errors on 2026-12-29 | Retry the archive later. Reddit site, YouTube, X and TikTok need logins, keys or extra tools |
 | Claudex Loop plugin | Installed; cannot run its ChatGPT half | Codex CLI and an OpenAI login |

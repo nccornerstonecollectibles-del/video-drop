@@ -1,6 +1,5 @@
 """Daily trend report: what moved, what entered or left the buy list, how the market is doing."""
 import datetime as dt
-import subprocess
 
 import pandas as pd
 
@@ -111,10 +110,7 @@ def report(picks, previous):
 def daily():
     from . import export, sync
     print(sync.daily())
-    try:  # fill in older history a little each day, within the site's limits
-        sync.backfill((sync.missing_recent() + sync.missing_mondays())[:8])
-    except (SystemExit, OSError, subprocess.SubprocessError) as e:
-        print("Backfill paused:", e)
+    # The site removed its free archive (notice seen 2027-01-02), so a day this run misses cannot be filled in later.
     last = REPORTS / "top50.txt"
     previous = last.read_text().split() if last.exists() else None
     picks = export.export()
